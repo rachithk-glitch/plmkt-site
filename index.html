@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Company App</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  #app { display: none; }
+  form { display: flex; gap: .5rem; margin: 1rem 0; }
+  input[type=text] { flex: 1; padding: .5rem; font: inherit; }
+  button { padding: .5rem 1rem; font: inherit; cursor: pointer; }
+  ul { padding: 0; list-style: none; }
+  li { padding: .5rem 0; border-bottom: 1px solid #8884; }
+  small { opacity: .7; }
+  #msg { color: #c0392b; min-height: 1.5em; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Company App</h1>
+  <div id="who"></div>
+</header>
+
+<div id="signin">
+  <p>Sign in with your company Google account.</p>
+  <div id="g_btn"></div>
+</div>
+<p id="msg" role="alert"></p>
+
+<div id="app">
+  <form id="form">
+    <input type="text" id="text" maxlength="500" placeholder="Add an item" required>
+    <button type="submit">Add</button>
+  </form>
+  <ul id="list"></ul>
+</div>
+
+<script>
+// ---- Config: fill these two in --------------------------------------------
+const CLIENT_ID = '267289479118-gkdhbcaukglmmq6643k4a8brvt75qflk.apps.googleusercontent.com';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz7qyLFXKxbt3hIY05ex-67CwZKpP6ib3TKMVyB0XR6uG_GOfJtIfyXUmpz6y0mDUmN/exec';
+const COMPANY_DOMAIN = 'promolankamkt.com'; // only a sign-in hint; the server enforces it
+// ---------------------------------------------------------------------------
+
+let idToken = null;
+const $ = (id) => document.getElementById(id);
+
+async function api(action, payload) {
+  // text/plain avoids a CORS preflight, which Apps Script cannot answer.
+  const res = await fetch(SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ token: idToken, action, payload })
+  });
+  const out = await res.json();
+  if (!out.ok) {
+    const err = new Error(out.error || 'Request failed');
+    err.code = out.code;
+    throw err;
+  }
+  return out.data;
+}
+
+function showError(e) {
+  if (e.code === 'AUTH') { signOut('Session expired. Please sign in again.'); return; }
+  $('msg').textContent = e.message || 'Something went wrong';
+}
+
+function signOut(message) {
+  idToken = null;
+  $('app').style.display = 'none';
+  $('signin').style.display = 'block';
+  $('who').textContent = '';
+  $('msg').textContent = message || '';
+  if (window.google) google.accounts.id.disableAutoSelect();
+}
+
+async function onCredential(response) {
+  idToken = response.credential;
+  $('msg').textContent = '';
+  try {
+    const me = await api('whoami');
+    $('who').textContent = me.name + ' ';
+    const out = document.createElement('button');
+    out.textContent = 'Sign out';
+    out.onclick = () => signOut();
+    $('who').appendChild(out);
+    $('signin').style.display = 'none';
+    $('app').style.display = 'block';
+    await refresh();
+  } catch (e) {
+    idToken = null;
+    showError(e);
+  }
+}
+
+async function refresh() {
+  try {
+    const items = await api('listItems');
+    const ul = $('list');
+    ul.textContent = '';
+    items.forEach((it) => {
+      const li = document.createElement('li');
+      li.textContent = it.text + ' ';        // textContent = no XSS
+      const s = document.createElement('small');
+      s.textContent = it.email + ' · ' + new Date(it.timestamp).toLocaleString();
+      li.appendChild(s);
+      ul.appendChild(li);
+    });
+  } catch (e) { showError(e); }
+}
+
+$('form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const text = $('text').value.trim();
+  if (!text) return;
+  try {
+    await api('addItem', { text });
+    $('text').value = '';
+    await refresh();
+  } catch (e) { showError(e); }
+});
+
+window.addEventListener('load', () => {
+  const wait = setInterval(() => {
+    if (!window.google || !google.accounts) return;
+    clearInterval(wait);
+    google.accounts.id.initialize({
+      client_id: CLIENT_ID,
+      callback: onCredential,
+      hd: COMPANY_DOMAIN
+    });
+    google.accounts.id.renderButton($('g_btn'), { theme: 'outline', size: 'large' });
+  }, 100);
+});
+</script>
+</body>
+</html>
