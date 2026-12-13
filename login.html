@@ -45,22 +45,26 @@ textarea{min-height:84px;resize:vertical}
 @keyframes p{50%{opacity:.5}}
 @media(max-width:860px){.shell{grid-template-columns:1fr}.brand{padding:22px 22px 26px;gap:14px}h1.big{font-size:24px;margin-bottom:8px}.sheet,.venues,.lead{display:none}.side{align-items:flex-start;padding:26px 20px 40px}}
 @media(prefers-reduced-motion:reduce){.skel{animation:none}}
+
+/* simple centred sign-in: logo, brand name, one action */
+body{background:#fff}
+.one{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px;text-align:center}
+.one .logo{font:700 48px 'Roboto Slab',Georgia,serif;letter-spacing:-1px;color:var(--ink)}
+.one .logo i{font-style:normal;color:var(--red)}
+.brand-name{margin:4px 0 34px;color:var(--slate);font-size:17px}
+.one .box{width:100%;max-width:340px;text-align:left}
+.one h2{font-size:20px;text-align:center}
+.one .sub{text-align:center;font-size:15px}
+.one #gbtn{display:flex;justify-content:center}
+.one .err{text-align:center}
+.one .link{display:block;text-align:center}
+.one .foot{text-align:center}
 </style></head><body>
-<div class="shell">
- <section class="brand" aria-label="About">
-  <div class="logo">PL<i>M</i><small id="co">Promolanka Marketing</small></div>
-  <div>
-   <h1 class="big">From the catalogue to the requirement sheet, in one place.</h1>
-   <p class="lead">Browse products by venue or category, tell Presales what a customer needs, and keep prices and stock in step.</p>
-   <div class="sheet" aria-hidden="true"><div class="hd">Requirement sheet <span>Fine dining</span></div>
-    <div class="r"><span>Wine glass</span><span class="t">Premium</span><span class="q">120</span></div>
-    <div class="r"><span>Dinner plate</span><span class="t">Basic</span><span class="q">80</span></div>
-    <div class="r"><span>Pepper mill</span><span class="no">No available SKU</span></div></div>
-   <div class="venues">Fine dining &middot; Bar &middot; Banquet &middot; Buffet &middot; Pool &middot; In-room</div>
-  </div>
- </section>
- <main class="side"><div class="box" id="box"><div class="skel" style="width:60%"></div><div class="skel"></div><div class="skel" style="width:80%"></div></div></main>
-</div>
+<main class="one">
+ <div class="logo">PL<i>M</i></div>
+ <div class="brand-name" id="co">Promolanka Marketing</div>
+ <div class="box" id="box"><div class="skel" style="width:60%"></div><div class="skel"></div></div>
+</main>
 <script>
 var I=null;
 function $(i){return document.getElementById(i)}
@@ -75,7 +79,7 @@ function draw(){drawInner();wire()}
 function drawInner(){var h=who(),b=$('box');
   if(I.company)$('co').textContent=I.company;
   if(I.state==='active'){location.replace(nextUrl());b.innerHTML=h+'<h2>Opening the workspace</h2><p class="sub">One moment.</p><a class="btn" href="'+esc(nextUrl())+'">Open the workspace</a>'+other();return}
-  if(I.state==='unsigned'){b.innerHTML='<h2>Sign in</h2><p class="sub">Use your company Google account to open the workspace.</p><div id="gbtn" style="min-height:44px"></div><p class="err" id="e" role="alert">'+esc(I.err||'')+'</p>'+help();PLM.renderButton($('gbtn'),start);return}
+  if(I.state==='unsigned'){b.innerHTML='<p class="sub">Sign in with your company Google account.</p><div id="gbtn" style="min-height:44px"></div><p class="err" id="e" role="alert">'+esc(I.err||'')+'</p>'+help();PLM.renderButton($('gbtn'),start);return}
   if(I.state==='disabled'){b.innerHTML=h+'<h2>This account is switched off</h2><div class="status bad">The workspace is not available for this account right now.</div>'+(I.support?'<a class="btn alt" href="mailto:'+esc(I.support)+'">Contact '+esc(I.support)+'</a>':'')+other();return}
   if(I.state==='pending'){b.innerHTML=h+'<h2>Request received</h2><div class="status ok">The administrator has been told'+(I.since?' (sent '+esc(I.since)+')':'')+'. You will be able to open the workspace as soon as your access is approved.</div><button class="btn alt" id="chk">Check again</button><p class="err" id="e"></p>'+other()+help();
     $('chk').onclick=function(){var x=this;x.disabled=true;x.textContent='Checking...';run('loginInfo').then(function(r){I=r;if(r.state==='active')draw();else{x.disabled=false;x.textContent='Check again';$('e').style.color='#5c6670';$('e').textContent='Not approved yet.'}}).catch(function(e){x.disabled=false;x.textContent='Check again';$('e').textContent=e.message})};return}
