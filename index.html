@@ -1,142 +1,472 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Company App</title>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PLM</title>
+<script src="config.js"></script><script src="plm-api.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: light dark; }
-  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; }
-  header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-  #app { display: none; }
-  form { display: flex; gap: .5rem; margin: 1rem 0; }
-  input[type=text] { flex: 1; padding: .5rem; font: inherit; }
-  button { padding: .5rem 1rem; font: inherit; cursor: pointer; }
-  ul { padding: 0; list-style: none; }
-  li { padding: .5rem 0; border-bottom: 1px solid #8884; }
-  small { opacity: .7; }
-  #msg { color: #c0392b; min-height: 1.5em; }
-</style>
-</head>
-<body>
-<header>
-  <h1>Company App</h1>
-  <div id="who"></div>
-</header>
-
-<div id="signin">
-  <p>Sign in with your company Google account.</p>
-  <div id="g_btn"></div>
-</div>
-<p id="msg" role="alert"></p>
-
-<div id="app">
-  <form id="form">
-    <input type="text" id="text" maxlength="500" placeholder="Add an item" required>
-    <button type="submit">Add</button>
-  </form>
-  <ul id="list"></ul>
-</div>
-
+:root{--page:#eef0ee;--paper:#fff;--ink:#1e2328;--slate:#5c6670;--rule:#dcdfdc;--rule2:#c9cec9;--red:#e4202a;--blue:#1f4e6b;--green:#2e7d4f;--amber:#b7791f;--wash:#f6f7f6}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:15px/1.45 'Source Sans 3',Arial,sans-serif;color:var(--ink);background:var(--page);font-variant-numeric:tabular-nums}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#top{background:var(--paper);border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:16px;padding:0 20px;height:52px;position:sticky;top:0;z-index:20}
+#top .logo{font:700 20px 'Roboto Slab',Georgia,serif;letter-spacing:-.5px}#top .logo i{font-style:normal;color:var(--red)}
+#top #co{color:var(--slate);font-size:14px;padding-left:16px;border-left:1px solid var(--rule)}
+#top .sp{flex:1}#top .me{font-size:14px;color:var(--slate)}#top .me b{color:var(--ink);font-weight:600}
+#top a#catlink{font-weight:600}
+#bell{background:none;border:0;color:var(--ink);cursor:pointer;font-size:16px;position:relative;padding:6px}#bell i{position:absolute;top:0;right:-2px;background:var(--red);color:#fff;border-radius:8px;font-size:11px;line-height:16px;min-width:16px;text-align:center;font-style:normal}
+#wrap{display:flex;min-height:calc(100vh - 52px)}
+#side{width:212px;flex:none;padding:18px 0 24px;background:var(--page)}
+#side h6{margin:16px 20px 4px;font:600 13px 'Source Sans 3',sans-serif;color:var(--slate)}#side h6:first-child{margin-top:0}
+#side a{display:block;padding:6px 20px;color:var(--ink);border-left:3px solid transparent;font-size:15px}
+#side a:hover{background:#e4e7e4;text-decoration:none}#side a.on{border-left-color:var(--red);background:var(--paper);font-weight:600}
+#main{flex:1;min-width:0;padding:24px 32px 60px;max-width:1360px}
+h1{font:500 27px/1.15 'Roboto Slab',Georgia,serif;margin:0 0 6px;letter-spacing:-.3px}
+h2{font:600 17px 'Source Sans 3',sans-serif;margin:30px 0 8px}
+.sub{color:var(--slate);margin:0 0 20px;max-width:70ch}
+.crumb{margin:0 0 10px;font-size:14px}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px 18px;margin-bottom:18px}
+.card h2:first-child{margin-top:0}
+.tw{overflow:auto;border:1px solid var(--rule);background:var(--paper);max-height:72vh}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--paper)}
+th{background:var(--wash);color:var(--slate);text-align:left;padding:8px 12px;position:sticky;top:0;font-weight:600;white-space:nowrap;border-bottom:1px solid var(--rule2);z-index:1}
+td{padding:8px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}tbody tr:hover td{background:var(--wash)}.num{text-align:right;white-space:nowrap}
+button,.btn{font:600 14px 'Source Sans 3',Arial,sans-serif;border:1px solid var(--rule2);background:var(--paper);color:var(--ink);padding:7px 14px;border-radius:3px;cursor:pointer;display:inline-block;line-height:1.3}
+button:hover,.btn:hover{border-color:var(--ink);text-decoration:none}
+button.pri,.btn.pri{background:var(--red);border-color:var(--red);color:#fff}button.pri:hover,.btn.pri:hover{background:#c8151f;border-color:#c8151f}
+button:disabled{opacity:.45;cursor:not-allowed}button.sm{padding:2px 9px;font-size:13px;font-weight:600}
+input,select,textarea{font:inherit;border:1px solid var(--rule2);border-radius:3px;padding:7px 9px;background:var(--paper);color:var(--ink);max-width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:-1px;border-color:var(--blue)}
+textarea{width:100%;min-height:76px}
+label{display:block;font-size:14px;color:var(--slate);margin:12px 0 3px}.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}.row>div{flex:1;min-width:170px}.row input,.row select{width:100%}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.st{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600;font-size:14px}.st:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--slate)}
+.st-Draft:before,.st-Pending:before,.st-Cancelled:before{background:#9aa2a9}.st-Submitted:before,.st-Under:before{background:var(--amber)}
+.st-Returned:before,.st-Rejected:before,.st-Failed:before,.st-Delayed:before{background:var(--red)}
+.st-Approved:before,.st-Completed:before,.st-Processed:before,.st-Delivered:before,.st-OK:before,.st-Success:before,.st-Sent:before{background:var(--green)}
+.need td{background:#fff6dc}
+.chg{background:#fff6dc!important;border-color:var(--amber)!important}
+.msg{padding:10px 14px;border-left:4px solid var(--slate);background:var(--paper);margin:10px 0;border-radius:0 3px 3px 0}
+.msg.err{border-color:var(--red)}.msg.ok{border-color:var(--green)}.msg.warn{border-color:var(--amber)}
+#modal textarea,#modal input,#modal select{max-width:100%;box-sizing:border-box}
+@media(max-width:600px){#modal .box{padding:18px 16px}#modal .bar{gap:8px}#modal .bar .btn,#modal .bar button{flex:1 1 auto;text-align:center}}
+#modal{position:fixed;inset:0;background:#1e232899;display:none;align-items:flex-start;justify-content:center;padding:7vh 14px;z-index:50;overflow:auto}
+#modal .box{box-sizing:border-box;background:var(--paper);border-radius:6px;width:min(780px,100%);padding:22px 24px;box-shadow:0 12px 40px #0004}#modal h3{font:500 21px 'Roboto Slab',serif;margin:0 0 6px}#modal .ft{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:3px;display:none;z-index:99;max-width:90vw}
+#busy{position:fixed;top:52px;left:0;height:2px;width:0;background:var(--red);z-index:30;transition:width .3s}
+.mut{color:var(--slate)}.small{font-size:13px}.r{color:#b3141c}.g{color:var(--green)}
+.drop{border:1px dashed var(--rule2);border-radius:3px;padding:26px;text-align:center;background:var(--wash)}
+.chips button{margin-right:4px;border-radius:3px}.chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+code{background:var(--wash);padding:1px 5px;border-radius:2px;font-size:13px}
+/* work list on home */
+.work{background:var(--paper);border:1px solid var(--rule);max-width:760px}
+.work a{display:flex;align-items:baseline;gap:14px;padding:13px 16px;border-bottom:1px solid var(--rule);color:var(--ink)}
+.work a:last-child{border-bottom:0}.work a:hover{background:var(--wash);text-decoration:none}
+.work b{font:500 26px 'Roboto Slab',serif;min-width:42px;text-align:right}.work b.zero{color:#aab0b5}
+.work span{flex:1}.work small{color:var(--slate);display:block;font-size:14px}
+.work .go{color:var(--blue);font-weight:600;font-size:14px;flex:none}
+/* assessment document */
+.doc{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:32px;align-items:start}
+.doc-side{border-left:1px solid var(--rule2);padding-left:22px;position:sticky;top:76px}
+.doc-side dl{margin:0 0 16px}.doc-side dt{font-size:13px;color:var(--slate);margin-top:10px}.doc-side dd{margin:0;font-weight:600}
+.doc-side button,.doc-side .btn{display:block;width:100%;margin:0 0 8px;text-align:center}
+.track{display:flex;margin:6px 0 22px;max-width:640px}
+.track div{flex:1;font-size:13px;color:var(--slate);position:relative;padding-top:18px}
+.track div:before{content:"";position:absolute;top:5px;left:0;right:0;height:2px;background:var(--rule2)}
+.track div:after{content:"";position:absolute;top:0;left:0;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--rule2)}
+.track div.done:before{background:var(--ink)}.track div.done:after{background:var(--ink);border-color:var(--ink)}
+.track div.now{color:var(--ink);font-weight:700}.track div.now:after{background:var(--red);border-color:var(--red)}
+.tl{margin:0;padding:0;list-style:none;border-left:2px solid var(--rule2)}.tl li{padding:0 0 14px 16px;position:relative}.tl li:before{content:"";position:absolute;left:-6px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--paper);border:2px solid var(--slate)}
+.tl .t{color:var(--slate);font-size:13px}
+@media(max-width:900px){.doc{grid-template-columns:minmax(0,1fr)}.doc>*{min-width:0}.doc-side{position:static;border-left:0;padding-left:0;border-top:1px solid var(--rule2);padding-top:12px}}
+@media(max-width:800px){#wrap{display:block}#side{width:auto;display:flex;overflow-x:auto;padding:0;border-bottom:1px solid var(--rule)}#side h6{display:none}#side a{white-space:nowrap;border-left:0;border-bottom:3px solid transparent;padding:10px 14px}#side a.on{border-bottom-color:var(--red)}#main{padding:16px 14px 50px;min-width:0}.row{flex-wrap:wrap}.row>div{min-width:140px;flex:1 1 140px}.row input,.row select{width:100%}#top #co,#top .me{display:none}}
+@media(max-width:700px){#rqb table{table-layout:auto}#rqb colgroup,#rqb thead{display:none}#rqb tbody,#rqb tr,#rqb td{display:block}#rqb tr{border-bottom:1px solid var(--rule);padding:10px 12px}#rqb td{padding:3px 0;border:0}#rqb td.it{font-weight:600;font-size:16px}#rqb td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--slate)}#rqb select,#rqb input[data-f]{width:100%!important;max-width:none!important;min-width:0!important}#rqb .need{background:#fff6dc}}
+.splash{display:flex;flex-direction:column;align-items:center;gap:18px;padding:18vh 0}.sl{font:700 44px 'Roboto Slab',Georgia,serif;letter-spacing:-1px}.sl i{font-style:normal;color:var(--red)}.bar2{width:140px;height:3px;background:#dcdfdc;border-radius:2px;overflow:hidden}.bar2 span{display:block;width:40%;height:100%;background:var(--red);animation:slide 1.1s ease-in-out infinite}@keyframes slide{0%{margin-left:-40%}100%{margin-left:100%}}
+@media(prefers-reduced-motion:reduce){.bar2 span{animation:none;width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="top"><span class="logo">PL<i>M</i></span><span id="co"></span><span class="sp"></span><a id="catlink" target="_top">Open catalogue</a><button id="bell" title="Notifications" aria-label="Notifications">&#128276;<i id="bn" style="display:none"></i></button><span class="me" id="me"></span></div>
+<div id="busy"></div>
+<div id="wrap"><nav id="side"></nav><div id="main"><div class="splash"><div class="sl">PL<i>M</i></div><div class="bar2"><span></span></div></div></div></div>
+<div id="modal"><div class="box"><h3 id="mt"></h3><div id="mb"></div><div class="ft" id="mf"></div></div></div>
+<div id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
-// ---- Config: fill these two in --------------------------------------------
-const CLIENT_ID = '267289479118-gkdhbcaukglmmq6643k4a8brvt75qflk.apps.googleusercontent.com';
-const SCRIPT_URL = 'https://script.google.com/a/macros/promolankamkt.com/s/AKfycbwHANu0Px1SHU3HpFwgslrHcSOEjX5WyQ_0DoHUMNxlds73v95PW8_XJ6995y0EKi_A/exec';
-const COMPANY_DOMAIN = 'promolankamkt.com'; // only a sign-in hint; the server enforces it
-// ---------------------------------------------------------------------------
+"use strict";
+var B=null, main=document.getElementById('main'), pending=0;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function $(s,r){return (r||document).querySelector(s)}function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function busy(d){pending=Math.max(0,pending+d);var b=$('#busy');b.style.width=pending?'70%':'100%';if(!pending)setTimeout(function(){if(!pending)b.style.width='0'},300)}
+function rpc(fn){var a=Array.prototype.slice.call(arguments,1);busy(1);return new Promise(function(res,rej){var r=google.script.run.withSuccessHandler(function(v){busy(-1);res(v)}).withFailureHandler(function(e){busy(-1);rej(new Error(String((e&&e.message)||e).replace(/^(Error: )+/,'')))});r[fn].apply(r,a)})}
+function toast(m,ms){var t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){t.style.display='none'},ms||3500)}
+function fail(e){toast(e.message||String(e),7000)}
+function pill(s){return '<span class="st st-'+esc(String(s).split(' ')[0])+'">'+esc(s)+'</span>'}
+function money(n){return n==null||n===''?'':Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function nf(n){return n==null||n===''?'':Number(n).toLocaleString('en-US')}
+function hasF(f){return !!B&&(B.features||[]).indexOf(f)>-1}
+function can(m){return B.nav.some(function(x){return x.id===m})}
+function isRole(){var a=arguments;for(var i=0;i<a.length;i++)if(B.me.role===a[i])return true;return false}
+function table(cols,rows,empty){if(!rows.length)return '<p class="mut">'+(empty||'Nothing to show.')+'</p>';return '<div class="tw"><table><thead><tr>'+cols.map(function(c){return '<th'+(c.n?' class="num"':'')+'>'+esc(c.h)+'</th>'}).join('')+'</tr></thead><tbody>'+rows.map(function(r,i){return '<tr>'+cols.map(function(c){return '<td'+(c.n?' class="num"':'')+'>'+c.f(r,i)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'}
+function download(name,blob){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+function csvCell(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function dlCsv(name,head,rows){download(name,new Blob(['﻿'+[head].concat(rows).map(function(r){return r.map(csvCell).join(',')}).join('\r\n')],{type:'text/csv'}))}
+function b64blob(b64,type){var bin=atob(b64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:type})}
 
-let idToken = null;
-const $ = (id) => document.getElementById(id);
+/* modal */
+var modalCb=null;
+function modal(title,html,buttons){$('#mt').textContent=title;$('#mb').innerHTML=html;var f=$('#mf');f.innerHTML='';(buttons||[{l:'Close'}]).forEach(function(b){var x=document.createElement('button');x.textContent=b.l;if(b.pri)x.className='pri';x.onclick=function(){if(!b.fn){closeModal();return}var r=b.fn(x);if(r!==false&&!b.keep)closeModal()};f.appendChild(x)});$('#modal').style.display='flex'}
+function closeModal(){$('#modal').style.display='none';$('#mb').innerHTML=''}
+function ask(title,label,cb,opts){opts=opts||{};modal(title,'<label>'+esc(label)+'</label><textarea id="ask" maxlength="500"></textarea>',[{l:'Cancel'},{l:opts.ok||'OK',pri:true,fn:function(){var v=$('#ask').value.trim();if(opts.req&&v.length<3){toast('Please write a few words');return false}cb(v)}}])}
+function yesno(title,text,cb,ok){modal(title,'<p>'+esc(text)+'</p>',[{l:'Cancel'},{l:ok||'Yes',pri:true,fn:cb}])}
 
-async function api(action, payload) {
-  // text/plain avoids a CORS preflight, which Apps Script cannot answer.
-  const res = await fetch(SCRIPT_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ token: idToken, action, payload })
-  });
-  const out = await res.json();
-  if (!out.ok) {
-    const err = new Error(out.error || 'Request failed');
-    err.code = out.code;
-    throw err;
-  }
-  return out.data;
-}
+/* file reading (SheetJS) */
+function readFile(file,maxMB){return new Promise(function(res,rej){if(!window.XLSX)return rej(new Error('The spreadsheet reader could not load (no internet access to cdnjs). Check your connection.'));
+  if(!/\.(csv|xlsx|xls)$/i.test(file.name))return rej(new Error('Choose a .csv, .xlsx or .xls file'));
+  if(file.size>(maxMB||15)*1048576)return rej(new Error('The file is larger than '+(maxMB||15)+' MB'));
+  var fr=new FileReader();fr.onerror=function(){rej(new Error('The file could not be read'))};fr.onload=function(){try{var wb=XLSX.read(fr.result,{type:'array'});res(wb)}catch(e){rej(new Error('This file could not be opened. Is it a valid spreadsheet?'))}};fr.readAsArrayBuffer(file)})}
+function sheetRows(wb){var ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:'',blankrows:false})}
+function sheetObjs(wb){var ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{raw:false,defval:''})}
 
-function showError(e) {
-  if (e.code === 'AUTH') { signOut('Session expired. Please sign in again.'); return; }
-  $('msg').textContent = e.message || 'Something went wrong';
-}
+/* ---------------------------------------------------------------- shell */
+function route(){var h=(location.hash||'#home').slice(1).split('/'),id=h[0]||'home',arg=decodeURIComponent(h.slice(1).join('/')||'');
+  $$('#side a').forEach(function(a){a.classList.toggle('on',a.dataset.r===id||(id==='assess'&&a.dataset.r==='assess'))});
+  var v=VIEWS[id];if(!v){main.innerHTML='<p class="msg err">Page not found.</p>';return}
+  var need=GATE[id];if(need&&!can(need)&&!(id==='assess'&&arg&&can('review'))){main.innerHTML='<p class="msg err">You do not have permission for this page.</p>';return}
+  main.innerHTML='<p class="mut">Loading...</p>';
+  Promise.resolve().then(function(){return v(arg)}).catch(function(e){main.innerHTML='<p class="msg err">'+esc(e.message)+'</p>'})}
+var GATE={new:'assess',req:'assess',assess:'assess',queue:'review',products:'products',suppliers:'suppliers',images:'images',bulk:'bulk',stock:'stock',stockimport:'stockimport',corrections:'corrections',deliveries:'deliveries',users:'users',templates:'templates',settings:'settings',audit:'audit',system:'system'};
+var LABELS={home:'Home',new:'New requirement sheet',req:'Requirement sheet',assess:'My assessments',queue:'Review queue',products:'Products',suppliers:'Suppliers',images:'Product images',bulk:'Bulk upload',stock:'Stock',stockimport:'ERP stock upload',corrections:'Stock corrections',deliveries:'Deliveries',users:'Users & access',templates:'Templates',settings:'Settings',audit:'Audit log',system:'System status'};
+function boot(){rpc('getBootstrap').then(function(b){B=b;$('#co').textContent=b.company;$('#me').innerHTML='<b>'+esc(b.me.name)+'</b> &middot; '+esc(b.me.role)+(window.PLM?' &middot; <a href="#" id="so">Sign out</a>':'');if($('#so'))$('#so').onclick=function(e){e.preventDefault();PLM.signOut();location.href=PLM.home()+'login.html'};$('#catlink').href=b.url+(b.url.indexOf('?')>-1?'&':'?')+'p=catalog';$('#catlink').style.display=can('catalog')?'':'none';
+  var G=[['Sales',['new','assess','queue']],['Stock',['stock','stockimport','corrections','deliveries']],['Product data',['products','suppliers','images','bulk']],['Administration',['users','templates','settings','audit','system']]],h='<a href="#home" data-r="home">Home</a>';
+  G.forEach(function(g){var it=g[1].filter(function(r){return !GATE[r]||can(GATE[r])});if(it.length)h+='<h6>'+g[0]+'</h6>'+it.map(function(r){return '<a href="#'+r+'" data-r="'+r+'">'+esc(LABELS[r])+'</a>'}).join('')});
+  if(can('catalog'))h=h.replace('data-r="home">Home</a>','data-r="home">Home</a><a href="'+esc(B.url+(B.url.indexOf('?')>-1?'&':'?')+'p=catalog')+'" target="_top">Catalogue</a>');
+  $('#side').innerHTML=h;
+  setBell(b.unread);window.addEventListener('hashchange',route);var started=false,start=function(){if(!started){started=true;route()}};try{google.script.url.getLocation(function(loc){var h=loc&&loc.hash?String(loc.hash).replace(/^#/,''):'';if(h&&!location.hash){location.hash=h;setTimeout(start,50)}else start()});setTimeout(start,1500)}catch(e){start()}}).catch(function(e){main.innerHTML='<div class="msg err"><b>Access problem.</b> '+esc(e.message)+'</div>'})}
+function setBell(n){var i=$('#bn');i.style.display=n?'':'none';i.textContent=n}
+$('#bell').onclick=function(){rpc('notificationsList').then(function(l){modal('Notifications',l.length?l.map(function(n){return '<p style="margin:6px 0;'+(n.read?'opacity:.6':'')+'"><span class="mut small">'+esc(n.time)+'</span><br>'+(n.ref&&/^ASM-/.test(n.ref)?'<a href="#assess/'+esc(n.ref)+'" onclick="closeModal()">':'<span>')+esc(n.text)+(n.ref&&/^ASM-/.test(n.ref)?'</a>':'</span>')+'</p>'}).join(''):'<p class="mut">No notifications.</p>');rpc('notificationsRead').then(function(){setBell(0)})}).catch(fail)};
 
-function signOut(message) {
-  idToken = null;
-  $('app').style.display = 'none';
-  $('signin').style.display = 'block';
-  $('who').textContent = '';
-  $('msg').textContent = message || '';
-  if (window.google) google.accounts.id.disableAutoSelect();
-}
+var VIEWS={};
+/* ---------------------------------------------------------------- home */
+VIEWS.home=function(){
+  var jobs=[],rows=[];
+  if(can('review'))jobs.push(rpc('assessList','queue').then(function(l){var n=l.filter(function(a){return a.status==='Submitted'||a.status==='Under Review'}).length;rows.push({o:1,n:n,t:n===1?'assessment waiting for review':'assessments waiting for review',s:n?'Open the oldest first':'Nothing is waiting',h:'#queue'})}).catch(function(){}));
+  if(can('assess'))jobs.push(rpc('assessList','mine').then(function(l){var d=l.filter(function(a){return a.status==='Returned'}).length,dr=l.filter(function(a){return a.status==='Draft'}).length;
+    rows.push({o:0,n:d,t:d===1?'returned assessment needs your changes':'returned assessments need your changes',s:'Presales sent these back with a comment',h:'#assess'});rows.push({o:2,n:dr,t:dr===1?'draft not yet submitted':'drafts not yet submitted',s:'Finish and submit them to Presales',h:'#assess'})}).catch(function(){}));
+  if(can('corrections')&&isRole('Supply Chain','Administrator'))jobs.push(rpc('correctionList').then(function(l){var n=l.filter(function(c){return c.status==='Pending'}).length;rows.push({o:1,n:n,t:n===1?'stock correction to approve':'stock corrections to approve',s:n?'Requested by Presales':'All reviewed',h:'#corrections'})}).catch(function(){}));
+  return Promise.all(jobs).then(function(){
+    rows.sort(function(a,b){return (b.n>0)-(a.n>0)||a.o-b.o});
+    var links=[];if(can('assess'))links.push('<a class="btn pri" href="#new">New requirement sheet</a>');if(can('catalog'))links.push('<a href="'+esc(B.url+(B.url.indexOf('?')>-1?'&':'?')+'p=catalog')+'" target="_top">Open the catalogue</a>');if(can('stockimport'))links.push('<a href="#stockimport">Upload an ERP stock report</a>');if(can('products'))links.push('<a href="#products">Edit products</a>');if(can('images'))links.push('<a href="#images">Upload product images</a>');
+    main.innerHTML='<h1>'+esc(B.me.name)+'</h1><p class="sub">'+esc(B.me.role)+' at '+esc(B.company)+'</p>'+(rows.length?'<h2 style="margin-top:6px">Needs you</h2><div class="work">'+rows.map(function(r){return '<a href="'+r.h+'"><b class="'+(r.n?'':'zero')+'">'+r.n+'</b><span>'+esc(r.t)+'<small>'+esc(r.s)+'</small></span><em class="go" style="font-style:normal">Open</em></a>'}).join('')+'</div>':'')+(links.length?'<h2>Start</h2><p style="line-height:2.2">'+links.join('<br>')+'</p>':'')})};
 
-async function onCredential(response) {
-  idToken = response.credential;
-  $('msg').textContent = '';
-  try {
-    const me = await api('whoami');
-    $('who').textContent = me.name + ' ';
-    const out = document.createElement('button');
-    out.textContent = 'Sign out';
-    out.onclick = () => signOut();
-    $('who').appendChild(out);
-    $('signin').style.display = 'none';
-    $('app').style.display = 'block';
-    await refresh();
-  } catch (e) {
-    idToken = null;
-    showError(e);
-  }
-}
 
-async function refresh() {
-  try {
-    const items = await api('listItems');
-    const ul = $('list');
-    ul.textContent = '';
-    items.forEach((it) => {
-      const li = document.createElement('li');
-      li.textContent = it.text + ' ';        // textContent = no XSS
-      const s = document.createElement('small');
-      s.textContent = it.email + ' · ' + new Date(it.timestamp).toLocaleString();
-      li.appendChild(s);
-      ul.appendChild(li);
-    });
-  } catch (e) { showError(e); }
-}
+/* ---------------------------------------------------------------- share */
+function sheetLink(ref){var u=B.url||(location.origin+location.pathname);return u+(u.indexOf('?')>-1?'&':'?')+'p=app#assess/'+encodeURIComponent(ref)}
+function shareText(a,d){var n=(d&&d.lines?d.lines.length:0);return (a.type==='Requirements'?'Requirement sheet ':'Assessment ')+a.ref+' - '+(a.customer||'')+(a.project?' ('+a.project+')':'')+'\n'+n+' line'+(n===1?'':'s')+(a.requiredBy?', required by '+a.requiredBy:'')+'\nStatus: '+a.status+'\nOpen it: '+sheetLink(a.ref)}
+function copyText(t){try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(function(){toast('Copied')},function(){return copyOld(t)})}catch(e){}return copyOld(t)}
+function copyOld(t){var x=document.createElement('textarea');x.value=t;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();try{document.execCommand('copy');toast('Copied')}catch(e){toast('Press and hold the text to copy it')}document.body.removeChild(x)}
+function fileBase(a){return (a.ref+(a.customer?' '+a.customer:'')).replace(/[^A-Za-z0-9 ._-]+/g,'').trim().slice(0,60)}
+function reqXlsxBlob(a,d){var aoa=[['Requirement sheet',a.ref],['Hotel / customer',a.customer||''],['Project',a.project||''],['Contact',[a.contact,a.phone].filter(Boolean).join(' / ')],['Email',a.email||''],['Required by',a.requiredBy||''],['Status',a.status],['Prepared by',a.ownerName||a.ownerEmail||''],['Notes',a.notes||''],[],['Venue','Category','Item','SKU','Description','Tier','Required qty','Comments']];
+  d.lines.forEach(function(l){aoa.push([l.venue||'',l.category||'',l.itemType||'',l.sku||'',l.desc||'',l.tier||'',l.qty===''||l.qty==null?'':Number(l.qty),l.note||''])});
+  var ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:22},{wch:16},{wch:24},{wch:16},{wch:36},{wch:10},{wch:12},{wch:32}];var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Requirements');
+  return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function sendFile(a,d,kind){var short=shareText(a,d).split('\nOpen it:')[0],mk=kind==='pdf'?rpc('assessPdf',a.ref,{purpose:'share'}).then(function(r){return {name:r.name||fileBase(a)+'.pdf',blob:b64blob(r.b64,'application/pdf')}}):Promise.resolve({name:fileBase(a)+'.xlsx',blob:reqXlsxBlob(a,d)});
+  return mk.then(function(f){var file=null;try{file=new File([f.blob],f.name,{type:f.blob.type})}catch(e){}
+    var save=function(){download(f.name,f.blob);toast('File saved on your phone. In WhatsApp tap the paperclip and choose it.')};
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file],title:a.ref,text:short}).catch(function(e){if(!e||e.name!=='AbortError')save()});save()}).catch(fail)}
+function shareSheet(a,d,sent){var t=shareText(a,d),to=B.waTo||'',enc=encodeURIComponent(t),link=sheetLink(a.ref),pdf=hasF('req_pdf_share'),xl=hasF('req_excel_share')&&a.type==='Requirements';
+  modal(sent?'Sent to Presales. Let them know?':'Share this sheet','<p class="mut">'+(sent?'The sheet is in the Presales queue and they were notified in the app. Send them the file on WhatsApp so they see it straight away.':'Send the sheet as a file, or send a link to open it in the app.')+'</p>'+
+  (pdf||xl?'<div class="bar">'+(pdf?'<button class="pri" id="sh_pdf">Share as PDF</button>':'')+(xl?'<button class="pri" id="sh_xl">Share as Excel</button>':'')+'</div><p class="mut small">On a phone this opens the share sheet, where you pick WhatsApp. If your phone does not allow that, the file is saved and you attach it in WhatsApp with the paperclip.</p>':'')+
+  '<h3 style="margin:14px 0 6px">Or send a link</h3><textarea id="sh_t" readonly rows="4" style="width:100%">'+esc(t)+'</textarea>'+
+  '<div class="bar" style="margin-top:10px"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+to+'?text='+enc+'">WhatsApp message</a><a class="btn" href="mailto:?subject='+encodeURIComponent((a.type==='Requirements'?'Requirement sheet ':'Assessment ')+a.ref+' - '+(a.customer||''))+'&body='+enc+'" target="_blank" rel="noopener">Email app</a><button id="sh_c">Copy message</button><button id="sh_l">Copy link</button></div>'+(to?'':'<p class="mut small">WhatsApp will ask you to choose who to send it to. The administrator can set a Presales number in Settings.</p>'),[{l:'Close'}]);
+  $('#sh_c').onclick=function(){copyText(t)};$('#sh_l').onclick=function(){copyText(link)};
+  if($('#sh_pdf'))$('#sh_pdf').onclick=function(){sendFile(a,d,'pdf')};if($('#sh_xl'))$('#sh_xl').onclick=function(){sendFile(a,d,'xlsx')}}
+/* ---------------------------------------------------------------- requirement sheet */
+function reqTable(lines){var by={},order=[];lines.forEach(function(l){var k=l.venue+'|'+l.category;if(!by[k]){by[k]={v:l.venue,c:l.category,l:[]};order.push(k)}by[k].l.push(l)});var h='',cv='';
+  order.forEach(function(k){var g=by[k];if(g.v!==cv){cv=g.v;h+='<h2>'+esc(g.v)+'</h2>'}h+='<p class="mut" style="margin:10px 0 4px;font-weight:600">'+esc(g.c)+'</p>'+table([{h:'Item',f:function(l){return esc(l.itemType)}},{h:'SKU',f:function(l){return l.sku?'<b>'+esc(l.sku)+'</b> '+esc(l.desc):'<span class="mut">none chosen</span>'}},{h:'Tier',f:function(l){return esc(l.tier)}},{h:'Required qty',n:1,f:function(l){return l.qty?nf(l.qty):''}},{h:'In stock',n:1,f:function(l){return l.stock===''||l.stock==null?'':nf(l.stock)}},{h:'Comments',f:function(l){return esc(l.note)}}],g.l)});
+  return h||'<p class="mut">No lines.</p>'}
+var RQ={d:null,ref:'',v:0,q:'',only:false,ent:{},head:{}};
+VIEWS.new=function(){return reqBuilder('')};
+VIEWS.req=function(ref){return reqBuilder(ref)};
+function reqBuilder(ref){return Promise.all([rpc('reqSheet'),ref?rpc('assessGet',ref):Promise.resolve(null),ref?Promise.resolve(null):rpc('reqPrefillGet').catch(function(){return null})]).then(function(r){
+  var d=r[0];RQ.d=d;RQ.ref='';RQ.v=0;RQ.q='';RQ.only=false;RQ.ent={};RQ.head={customer:'',project:'',contact:'',phone:'',email:'',requiredBy:'',dealId:'',notes:''};
+  if(ref){var g=r[1];if(!g.editable)throw new Error('This sheet can no longer be edited. Open it from My assessments.');if(g.a.type!=='Requirements')throw new Error('This is a catalogue quote. Edit it in the catalogue.');
+    RQ.ref=g.a.ref;['customer','project','contact','phone','email','requiredBy','dealId','notes'].forEach(function(k){RQ.head[k]=g.a[k]||''});
+    var idx={};d.rows.forEach(function(x,i){idx[d.venues[x.v].toLowerCase()+'|'+x.t.toLowerCase()]=i});
+    g.lines.forEach(function(l){var k=String(l.venue).toLowerCase()+'|'+String(l.itemType).toLowerCase(),i=idx[k];if(i===undefined){var vi=d.venues.indexOf(l.venue);if(vi<0)return;d.rows.push({v:vi,c:l.category,t:l.itemType,n:1e6,s:[]});i=d.rows.length-1;idx[k]=i}
+      RQ.ent[i]={qty:l.qty||'',tier:l.tier||'',sku:l.sku||'',comment:l.note||''}})}
+  var first=-1;for(var i=0;i<d.venues.length;i++){if(d.rows.some(function(x){return x.v===i})){first=i;break}}RQ.v=first<0?0:first;
+  RQ.note='';var pk=r[2];if(pk&&pk.skus){var vi=d.venues.indexOf(pk.venue),added=0,skipped=[],usedRow={};
+    if(vi>-1){RQ.v=vi;pk.skus.forEach(function(sk){var si=-1;d.skus.forEach(function(k,j){if(k.sku===sk)si=j});var ri=-1;if(si>-1)d.rows.forEach(function(x,j){if(x.v===vi&&x.s.indexOf(si)>-1&&ri<0)ri=j});
+      if(ri<0){skipped.push(sk+' (not available for '+pk.venue+')');return}if(usedRow[ri]){skipped.push(sk+' (only one SKU per item; '+d.rows[ri].t+' already has '+usedRow[ri]+')');return}
+      usedRow[ri]=sk;RQ.ent[ri]={qty:'',tier:d.skus[si].tier||'',sku:sk,comment:''};added++})}
+    RQ.note='<div class="msg ok">'+added+' product'+(added===1?'':'s')+' added from the catalogue for '+esc(pk.venue)+'. Enter the required quantity for each highlighted row.'+(skipped.length?'<br>Left out: '+esc(skipped.join('; ')):'')+'</div>'}
+  drawReq()})}
+function rqKey(i){return RQ.ent[i]||(RQ.ent[i]={qty:'',tier:'',sku:'',comment:''})}
+function rqFilled(e){return !!e&&(Number(e.qty)>0||!!e.comment||!!e.sku||!!e.tier)}
+function rqCounts(){var c={};Object.keys(RQ.ent).forEach(function(i){if(rqFilled(RQ.ent[i])){var v=RQ.d.rows[i].v;c[v]=(c[v]||0)+1}});return c}
+function rqRow(i){var d=RQ.d,x=d.rows[i],e=RQ.ent[i]||{qty:'',tier:'',sku:'',comment:''},skus=x.s.map(function(j){return d.skus[j]}),list=e.tier?skus.filter(function(k){return k.tier===e.tier}):skus,sel=skus.filter(function(k){return k.sku===e.sku})[0];
+  var tier='<select data-f="tier" aria-label="Tier"><option value=""></option>'+d.tiers.map(function(t){return '<option'+(e.tier===t?' selected':'')+'>'+t+'</option>'}).join('')+'</select>';
+  var sk=!skus.length?'<span style="color:var(--amber);font-weight:600">No available SKU</span>':'<select data-f="sku" aria-label="SKU" style="width:100%;max-width:340px"><option value="">'+(e.tier&&!list.length?'No '+esc(e.tier)+' SKU':'Choose a SKU')+'</option>'+list.map(function(k){return '<option value="'+esc(k.sku)+'"'+(e.sku===k.sku?' selected':'')+'>'+esc(k.sku)+' - '+esc(String(k.desc).slice(0,48))+(e.tier?'':' ('+esc(k.tier||'no tier')+')')+'</option>'}).join('')+'</select>'+(sel&&sel.qoh!=null?'<div class="small '+(sel.qoh>0?'g':'r')+'">'+(sel.qoh>0?'In stock: '+nf(sel.qoh):'Out of stock')+'</div>':'');
+  return '<td class="it">'+esc(x.t)+'</td><td data-l="Tier">'+tier+'</td><td data-l="SKU">'+sk+'</td><td data-l="Required quantity"><input data-f="qty" type="number" min="0" step="1" value="'+esc(e.qty)+'" style="width:84px" aria-label="Required quantity"></td><td data-l="Comments"><input data-f="comment" value="'+esc(e.comment)+'" maxlength="300" style="width:100%;min-width:160px" aria-label="Comments"></td>'}
+function drawReq(){var d=RQ.d,h=RQ.head,cnt=rqCounts(),vens=d.venues.map(function(v,i){return {i:i,n:v}}).filter(function(v){return d.rows.some(function(x){return x.v===v.i})});
+  var f=function(k,l,t,ex){return '<div><label>'+l+'</label><input data-h="'+k+'" type="'+(t||'text')+'" value="'+esc(h[k])+'" '+(ex||'')+'></div>'};
+  main.innerHTML='<h1>'+(RQ.ref?'Edit '+esc(RQ.ref):'New requirement sheet')+'</h1><p class="sub">Tell Presales what the customer needs. For each item enter the quantity, choose a tier and a SKU if you know it, and add comments. Items with no SKU for the venue are flagged. Leave rows you do not need empty.</p>'+
+  (RQ.note||'')+(d.listLoaded?'':'<div class="msg warn">The item list for each venue has not been loaded yet, so only item types that already have a SKU appear. Ask the administrator to upload the requirement items file (Bulk upload).</div>')+
+  '<div class="card"><div class="row">'+f('customer','Hotel / customer name')+f('project','Project')+f('requiredBy','Required by','date')+f('dealId','Zoho deal ID (optional)','text','inputmode="numeric"')+'</div><div class="row">'+f('contact','Contact person')+f('phone','Phone')+f('email','Email','email')+'</div><label>Notes for Presales</label><textarea data-h="notes" maxlength="1500">'+esc(h.notes)+'</textarea></div>'+
+  '<div class="bar chips" id="rqv">'+vens.map(function(v){return '<button data-v="'+v.i+'" class="'+(RQ.v===v.i?'on':'')+'">'+esc(v.n)+(cnt[v.i]?' ('+cnt[v.i]+')':'')+'</button>'}).join('')+'</div>'+
+  '<div class="bar"><input id="rqq" placeholder="Find an item" value="'+esc(RQ.q)+'" style="min-width:220px"><label style="margin:0;display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="rqo"'+(RQ.only?' checked':'')+'> Only rows I have filled</label><span style="flex:1"></span><button id="rqs">Save draft</button><button class="pri" id="rqg">Submit to Presales</button></div><div id="rqb"></div><div id="rqmsg"></div>';
+  $$('[data-h]').forEach(function(e){e.oninput=function(){RQ.head[e.dataset.h]=e.value}});
+  $$('#rqv button').forEach(function(b){b.onclick=function(){RQ.v=+b.dataset.v;drawReq()}});
+  var q=$('#rqq');q.oninput=function(){clearTimeout(q.t);q.t=setTimeout(function(){RQ.q=q.value.trim().toLowerCase();drawReqBody()},200)};$('#rqo').onchange=function(){RQ.only=this.checked;drawReqBody()};
+  $('#rqs').onclick=function(){rqSave(false)};$('#rqg').onclick=function(){rqSave(true)};drawReqBody()}
+function drawReqBody(){var d=RQ.d,cats=[],by={};d.rows.forEach(function(x,i){if(x.v!==RQ.v)return;if(RQ.q&&(x.t+' '+x.c).toLowerCase().indexOf(RQ.q)<0)return;if(RQ.only&&!rqFilled(RQ.ent[i]))return;if(!by[x.c]){by[x.c]={name:x.c,rows:[]};cats.push(by[x.c])}by[x.c].rows.push(i)});
+  var h='';cats.forEach(function(c){var sum=0;c.rows.forEach(function(i){sum+=Number((RQ.ent[i]||{}).qty)||0});
+    h+='<div style="margin:0 0 20px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px"><h2 style="margin:0">'+esc(c.name)+'</h2><span class="mut small" data-sum="'+esc(c.name)+'">Total quantity '+nf(sum)+'</span></div><div class="tw" style="max-height:none"><table style="table-layout:fixed"><colgroup><col style="width:22%"><col style="width:120px"><col style="width:30%"><col style="width:130px"><col></colgroup><thead><tr><th>Item</th><th>Tier</th><th>SKU</th><th>Required quantity</th><th>Comments</th></tr></thead><tbody>'+c.rows.map(function(i){return '<tr data-i="'+i+'"'+(RQ.ent[i]&&RQ.ent[i].sku&&!Number(RQ.ent[i].qty)?' class="need"':'')+'>'+rqRow(i)+'</tr>'}).join('')+'</tbody></table></div></div>'});
+  $('#rqb').innerHTML=h||'<p class="mut">'+(RQ.only?'You have not filled any row for this venue yet.':'No items match.')+'</p>';
+  $$('#rqb tr[data-i]').forEach(bindRow)}
+function bindRow(tr){var i=+tr.dataset.i;$$('[data-f]',tr).forEach(function(el){var ev=el.tagName==='SELECT'?'change':'input';el.addEventListener(ev,function(){var e=rqKey(i),f=el.dataset.f,x=RQ.d.rows[i];e[f]=el.value;
+    if(f==='tier'){var l=x.s.map(function(j){return RQ.d.skus[j]}).filter(function(k){return k.tier===e.tier});if(e.sku&&e.tier&&!l.some(function(k){return k.sku===e.sku}))e.sku='';if(e.tier&&!e.sku&&l.length===1)e.sku=l[0].sku;tr.innerHTML=rqRow(i);bindRow(tr)}
+    if(f==='sku'){var k=RQ.d.skus.filter(function(z){return z.sku===e.sku})[0];if(k&&k.tier)e.tier=k.tier;tr.innerHTML=rqRow(i);bindRow(tr)}
+    tr.classList.toggle('need',!!(e.sku&&!Number(e.qty)));rqRefresh()})})}
+function rqRefresh(){var cnt=rqCounts();$$('#rqv button').forEach(function(b){var v=+b.dataset.v;b.textContent=RQ.d.venues[v]+(cnt[v]?' ('+cnt[v]+')':'')});
+  var sums={};Object.keys(RQ.ent).forEach(function(i){var x=RQ.d.rows[i];if(x.v===RQ.v)sums[x.c]=(sums[x.c]||0)+(Number(RQ.ent[i].qty)||0)});$$('[data-sum]').forEach(function(s){s.textContent='Total quantity '+nf(sums[s.dataset.sum]||0)})}
+function rqSave(submit){var d=RQ.d,h=RQ.head,ent=[];Object.keys(RQ.ent).forEach(function(i){var e=RQ.ent[i];if(!rqFilled(e))return;var x=d.rows[i];ent.push({venue:d.venues[x.v],category:x.c,itemType:x.t,qty:e.qty,tier:e.tier,sku:e.sku,comment:e.comment})});
+  if(submit&&!String(h.customer).trim())return toast('Enter the hotel or customer name first');if(submit&&!ent.length)return toast('Fill in at least one row first');
+  var p={ref:RQ.ref,customer:h.customer,project:h.project,contact:h.contact,phone:h.phone,email:h.email,requiredBy:h.requiredBy,dealId:h.dealId,notes:h.notes,entries:ent},go=function(){$('#rqmsg').innerHTML='';
+    rpc('reqSave',p,submit).then(function(r){RQ.ref=r.ref;if(submit){toast(r.ref+' sent to Presales');window.__sent=r.ref;location.hash='#assess/'+encodeURIComponent(r.ref)}else{toast('Draft saved ('+r.lines+' lines)');$('#main h1').textContent='Edit '+r.ref}}).catch(function(e){$('#rqmsg').innerHTML='<div class="msg err">'+esc(e.message)+'</div>';fail(e)})};
+  if(submit)yesno('Submit to Presales','Send '+ent.length+' requirement line(s) for '+h.customer+' to the Presales team? You cannot edit it afterwards unless they return it.',go,'Submit');else go()}
 
-$('form').addEventListener('submit', async (ev) => {
-  ev.preventDefault();
-  const text = $('text').value.trim();
-  if (!text) return;
-  try {
-    await api('addItem', { text });
-    $('text').value = '';
-    await refresh();
-  } catch (e) { showError(e); }
-});
+/* ---------------------------------------------------------------- assessments */
+var ASM_FILTER='';
+function asmTable(l,mine){return table([{h:'Ref',f:function(a){return '<a href="#assess/'+esc(a.ref)+'">'+esc(a.ref)+'</a>'}},{h:'Type',f:function(a){return a.type==='Requirements'?'Requirements':'Quote'}},{h:'Status',f:function(a){return pill(a.status)}},{h:'Hotel / customer',f:function(a){return esc(a.customer)}},{h:'Project',f:function(a){return esc(a.project)}},mine?{h:'Required by',f:function(a){return esc(a.requiredBy)}}:{h:'Owner',f:function(a){return esc(a.ownerName||a.ownerEmail)}},{h:'Lines',n:1,f:function(a){return a.lines}},{h:'Total ('+esc(B.currency)+')',n:1,f:function(a){return a.type==='Requirements'?'':money(a.total)}},{h:'Updated',f:function(a){return esc(a.updated)}},{h:'',f:function(a){return a.needsApproval?'<span class="small" style="color:var(--amber);font-weight:600" title="Includes a Level C discount">Level C discount</span>':''}}],l,'No assessments yet.')}
+VIEWS.assess=function(arg){if(arg)return asmDetail(arg);
+  return rpc('assessList','mine').then(function(l){main.innerHTML='<h1>My assessments</h1><p class="sub">Customer requirement sheets and catalogue quotes you created. Drafts and returned sheets can still be edited.</p><div class="bar"><a class="btn pri" href="#new">New requirement sheet</a>'+(B.quotes&&can('catalog')?'<a class="btn" href="'+esc(B.url+(B.url.indexOf('?')>-1?'&':'?')+'p=catalog')+'" target="_top">Quote from the catalogue</a>':'')+'</div>'+asmTable(l,true)})};
+VIEWS.queue=function(){return rpc('assessList','queue').then(function(l){
+  var sts=['All','Submitted','Under Review','Returned','Approved','Completed','Cancelled'];
+  function draw(){var f=ASM_FILTER;main.innerHTML='<h1>Assessment review</h1><p class="sub">Submitted assessments from Sales. Open one to review, return it with a comment, or approve it.</p><div class="bar chips">'+sts.map(function(s){return '<button class="'+((f||'All')===s?'on':'')+'" data-s="'+s+'">'+s+' ('+(s==='All'?l.length:l.filter(function(a){return a.status===s}).length)+')</button>'}).join('')+'</div>'+asmTable(l.filter(function(a){return !f||f==='All'||a.status===f}),false);$$('.chips button').forEach(function(b){b.onclick=function(){ASM_FILTER=b.dataset.s;draw()}})}
+  if(!ASM_FILTER)ASM_FILTER='Submitted';draw()})};
+function asmDetail(ref){return rpc('assessGet',ref).then(function(d){var a=d.a;
+  var act={submit:'Submit to Presales',review:'Start review',approve:'Approve','return':'Return to Sales',complete:'Mark completed',cancel:'Cancel assessment'};
+  var btn=d.can.map(function(k){return '<button class="'+(k==='approve'||k==='submit'?'pri':'')+'" data-a="'+k+'">'+act[k]+'</button>'}).join('');
+  var rev=isRole('Presales','Administrator'),flow=['Draft','Submitted','Under Review','Approved','Completed'],at=flow.indexOf(a.status===('Returned')?'Draft':a.status);
+  var track=a.status==='Cancelled'?'<p class="mut">Cancelled</p>':'<div class="track">'+flow.map(function(f,i){return '<div class="'+(i<at?'done':i===at?'now':'')+'">'+f+'</div>'}).join('')+'</div>';
+  function dd(l,v){return v?'<dt>'+l+'</dt><dd>'+esc(v)+'</dd>':''}
+  main.innerHTML='<p class="crumb"><a href="#'+(rev&&B.me.email!==a.ownerEmail?'queue':'assess')+'">Back to the list</a></p><div class="doc"><div>'+
+  '<h1>'+esc(a.customer||a.ref)+'</h1><p class="sub">'+(a.type==='Requirements'?'Customer requirements':'Quote')+' &middot; '+esc(a.ref)+(a.project?' &middot; '+esc(a.project):'')+'</p>'+track+
+  (a.comment&&a.status==='Returned'?'<div class="msg warn"><b>Presales returned this:</b> '+esc(a.comment)+'</div>':'')+(a.needsApproval?'<div class="msg warn">Includes a Level C discount, so Presales must approve it.</div>':'')+
+  (a.type==='Requirements'?reqTable(d.lines):table([{h:'Item',f:function(l){return '<b>'+esc(l.sku)+'</b> '+esc(l.brand)+'<br>'+esc(l.desc)+(l.note?'<br><i class="mut">'+esc(l.note)+'</i>':'')}},{h:'Tier',f:function(l){return esc(l.tier)}},{h:'Qty',n:1,f:function(l){return nf(l.qty)}},{h:'Stock then',n:1,f:function(l){return l.stock===''?'':nf(l.stock)}},{h:'Unit price',n:1,f:function(l){return l.unit?money(l.unit):'<span class="mut">on request</span>'}},{h:'Disc %',n:1,f:function(l){return l.disc||''}},{h:'Line total',n:1,f:function(l){return l.unit?money(l.total):''}}],d.lines,'No lines.'))+
+  (a.type==='Requirements'?'':'<p class="num" style="margin:10px 2px"><span class="mut">Subtotal</span> '+money(a.subtotal)+' &nbsp;&nbsp; <span class="mut">Discount</span> '+money(a.discount)+' &nbsp;&nbsp; <b style="font-size:18px">'+esc(a.currency)+' '+money(a.total)+'</b> <span class="mut small">('+esc(a.basis)+')</span></p>')+(a.notes?'<h2>Notes</h2><p style="max-width:70ch">'+esc(a.notes)+'</p>':'')+
+  '<h2>History</h2><ul class="tl">'+d.history.map(function(h){return '<li><span class="t">'+esc(h.time)+' &middot; '+esc(h.user)+'</span><br>'+(h.from===h.to?'':'<b>'+esc(h.from||'New')+' to '+esc(h.to)+'</b> ')+esc(h.comment)+'</li>'}).join('')+'</ul></div>'+
+  '<aside class="doc-side"><p style="margin:0 0 14px">'+pill(a.status)+'</p>'+btn+''+(hasF('req_pdf_download')?'<button id="bpdf">Download PDF</button>':'')+(hasF('req_excel_download')&&a.type==='Requirements'?'<button id="bxl">Download Excel</button>':'')+(hasF('req_email')?'<button id="bmail">Email to customer</button>':'')+(hasF('req_zoho')&&rev&&(a.status==='Approved'||a.status==='Completed')&&a.dealId?'<button id="bzoho">Attach to Zoho CRM</button>':'')+(a.status!=='Cancelled'?'<button id="bshare">Share</button>':'')+(d.editable?(a.type==='Requirements'?'<a class="btn" href="#req/'+encodeURIComponent(a.ref)+'">Edit requirement sheet</a>'+(a.status==='Submitted'&&B.me.email===a.ownerEmail?'<p class="mut small" style="margin:6px 0 0">Presales has not started the review yet, so you can still change this sheet.</p>':''):'<a class="btn" href="'+esc(B.url)+(B.url.indexOf('?')>-1?'&':'?')+'p=catalog&open='+encodeURIComponent(a.ref)+'" target="_top">Edit in catalogue</a>'):'')+
+  '<dl style="margin-top:22px">'+dd('Prepared by',a.ownerName||a.ownerEmail)+dd('Required by',a.requiredBy)+dd('Zoho deal',a.dealId)+dd('Contact',a.contact)+dd('Created',a.created)+dd('Submitted',a.submitted)+dd('Reviewer',a.reviewer)+'</dl></aside></div>';
+  $$('[data-a]').forEach(function(b){b.onclick=function(){var k=b.dataset.a;
+    var go=function(c){rpc('assessAction',ref,k,c||'').then(function(){toast('Done');asmDetail(ref)}).catch(fail)};
+    if(k==='return')ask('Return to Sales','What must change?',go,{req:true,ok:'Return'});else if(k==='cancel')ask('Cancel assessment','Reason (optional)',go,{ok:'Cancel assessment'});else if(k==='approve'&&a.needsApproval)yesno('Approve','This assessment includes a Level C discount. Approve it?',function(){go('')},'Approve');else go('')}});
+  if($('#bxl'))$('#bxl').onclick=function(){download(fileBase(a)+'.xlsx',reqXlsxBlob(a,d));toast('Excel downloaded')};
+  if($('#bshare'))$('#bshare').onclick=function(){shareSheet(a,d)};
+  if(window.__sent===ref){window.__sent=null;shareSheet(a,d,true)}
+  if($('#bpdf'))$('#bpdf').onclick=function(){outputOpts('Download PDF',function(o){rpc('assessPdf',ref,o).then(function(r){download(r.name,b64blob(r.b64,'application/pdf'));toast('PDF downloaded and saved to Drive')}).catch(fail)})};
+  if($('#bmail'))$('#bmail').onclick=function(){modal('Email to customer','<label>To (up to 5 addresses, separated by commas)</label><input id="mto" style="width:100%" value="'+esc(a.email)+'"><label>Message</label><textarea id="mmsg"></textarea><label><input type="checkbox" id="mpr" checked> Show prices</label><label><input type="checkbox" id="mim" checked> Show product images</label><p class="mut small">The PDF is attached. Item cost is never included.</p>',[{l:'Cancel'},{l:'Send email',pri:true,fn:function(){rpc('assessEmail',ref,$('#mto').value,$('#mmsg').value,{prices:$('#mpr').checked,images:$('#mim').checked}).then(function(r){toast('Sent to '+r.sent+' address(es)');asmDetail(ref)}).catch(fail)}}])};
+  var z=$('#bzoho');if(z)z.onclick=function(){yesno('Attach to Zoho CRM','Attach the PDF to Zoho deal '+a.dealId+'?',function(){rpc('assessZoho',ref,{prices:true,images:true}).then(function(r){toast('Attached to deal '+r.deal);asmDetail(ref)}).catch(fail)},'Attach')}})};
+function outputOpts(title,cb){modal(title,'<label><input type="checkbox" id="opr" checked> Show prices</label><label><input type="checkbox" id="oim" checked> Show product images</label>',[{l:'Cancel'},{l:'Download',pri:true,fn:function(){cb({prices:$('#opr').checked,images:$('#oim').checked})}}])}
 
-window.addEventListener('load', () => {
-  const wait = setInterval(() => {
-    if (!window.google || !google.accounts) return;
-    clearInterval(wait);
-    google.accounts.id.initialize({
-      client_id: CLIENT_ID,
-      callback: onCredential,
-      hd: COMPANY_DOMAIN
-    });
-    google.accounts.id.renderButton($('g_btn'), { theme: 'outline', size: 'large' });
-  }, 100);
-});
-</script>
-</body>
-</html>
+/* ---------------------------------------------------------------- products */
+var P={data:null,q:'',cat:'',st:'Active',tab:'list',lim:200};
+VIEWS.products=function(){return rpc('productList').then(function(d){P.data=d;drawProducts()})};
+function drawProducts(){var d=P.data,cats={};d.products.forEach(function(p){cats[p.category]=1});
+  var list=d.products.filter(function(p){return(!P.cat||p.category===P.cat)&&(!P.st||p.status===P.st)&&(!P.q||(p.sku+' '+p.brand+' '+p.desc+' '+p.itemType).toLowerCase().indexOf(P.q)>-1)});
+  main.innerHTML='<h1>Products</h1><p class="sub">The product master. '+(d.hasNewCols?'':'Selling price, discount level, status and suppliers are added to the sheet the first time you save a product. ')+'Cells that are formulas in the sheet are never overwritten.</p><div class="bar chips"><button class="'+(P.tab==='list'?'on':'')+'" data-t="list">Products</button><button class="'+(P.tab==='price'?'on':'')+'" data-t="price">Prices &amp; details</button><button class="'+(P.tab==='tax'?'on':'')+'" data-t="tax">Venues, categories &amp; order</button></div><div id="pbody"></div>';
+  $$('.chips [data-t]').forEach(function(b){b.onclick=function(){P.tab=b.dataset.t;drawProducts()}});
+  if(P.tab==='tax')return drawTax();
+  if(P.tab==='price')return drawPrices();
+  $('#pbody').innerHTML='<div class="bar"><input id="pq" placeholder="Search SKU, brand, description" value="'+esc(P.q)+'" style="min-width:240px"><select id="pc"><option value="">All categories</option>'+Object.keys(cats).sort().map(function(c){return '<option'+(P.cat===c?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select><select id="ps"><option value="">Any status</option>'+d.statuses.map(function(s){return '<option'+(P.st===s?' selected':'')+'>'+s+'</option>'}).join('')+'</select><button class="pri" id="pnew">+ New product</button><span class="mut small">'+list.length+' products</span></div>'+
+  table([{h:'SKU',f:function(p){return '<a href="#" data-e="'+esc(p.sku)+'">'+esc(p.sku)+'</a>'}},{h:'Brand',f:function(p){return esc(p.brand)}},{h:'Description',f:function(p){return esc(p.desc)}},{h:'Category / type',f:function(p){return esc(p.category)+' / '+esc(p.itemType)}},{h:'Tier',f:function(p){return esc(p.tier)}},{h:'MRP',n:1,f:function(p){return money(p.mrp)}},{h:'Selling',n:1,f:function(p){return money(p.selling)}},{h:'Lvl',f:function(p){return esc(p.discount)}}].concat(d.canCost?[{h:'Item cost',n:1,f:function(p){return money(p.cost)}}]:[]).concat([{h:'Status',f:function(p){return p.status==='Active'?'':pill(p.status)}},{h:'Img',f:function(p){return p.image?'&#10003;':'<span class="r">&times;</span>'}}]),list.slice(0,P.lim),'No products match.')+(list.length>P.lim?'<p><button id="pmore">Show more</button></p>':'');
+  var q=$('#pq');q.oninput=function(){clearTimeout(q.t);q.t=setTimeout(function(){P.q=q.value.trim().toLowerCase();P.lim=200;drawProducts();var n=$('#pq');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)};
+  $('#pc').onchange=function(){P.cat=this.value;P.lim=200;drawProducts()};$('#ps').onchange=function(){P.st=this.value;P.lim=200;drawProducts()};$('#pnew').onclick=function(){prodForm(null)};var m=$('#pmore');if(m)m.onclick=function(){P.lim+=300;drawProducts()};
+  $$('[data-e]').forEach(function(a){a.onclick=function(e){e.preventDefault();prodForm(d.products.filter(function(p){return p.sku===a.dataset.e})[0])}})}
+function prodForm(p){var d=P.data,isNew=!p;p=p||{venues:[],suppliers:[],status:'Active',tier:'',discount:''};
+  var sup=function(i){return '<div><label>Supplier '+(i+1)+'</label><select class="sup"><option value=""></option>'+d.suppliers.map(function(s){return '<option'+(p.suppliers[i]===s?' selected':'')+'>'+esc(s)+'</option>'}).join('')+'</select></div>'};
+  modal(isNew?'New product':'Edit '+p.sku,'<div class="row"><div><label>SKU</label><input id="f_sku" value="'+esc(p.sku||'')+'" '+(isNew?'':'disabled')+'></div><div><label>Brand</label><input id="f_brand" value="'+esc(p.brand||'')+'"></div></div><label>Description</label><input id="f_desc" style="width:100%" value="'+esc(p.desc||'')+'"><div class="row"><div><label>Category</label><input id="f_cat" list="dl_cat" value="'+esc(p.category||'')+'"></div><div><label>Item type</label><input id="f_type" list="dl_type" value="'+esc(p.itemType||'')+'"></div><div><label>Tier</label><select id="f_tier"><option value=""></option>'+d.tiers.map(function(t){return '<option'+(p.tier===t?' selected':'')+'>'+t+'</option>'}).join('')+'</select></div></div>'+
+  '<datalist id="dl_cat">'+uniq(d.products,'category').map(function(c){return '<option>'+esc(c)+'</option>'}).join('')+'</datalist><datalist id="dl_type">'+uniq(d.products,'itemType').map(function(c){return '<option>'+esc(c)+'</option>'}).join('')+'</datalist>'+
+  '<div class="row"><div><label>MRP</label><input id="f_mrp" value="'+esc(p.mrp==null?'':p.mrp)+'"></div><div><label>Selling price</label><input id="f_sell" value="'+esc(p.selling==null?'':p.selling)+'"></div><div><label>Discount level</label><select id="f_disc"><option value=""></option><option'+(p.discount==='A'?' selected':'')+'>A</option><option'+(p.discount==='B'?' selected':'')+'>B</option><option'+(p.discount==='C'?' selected':'')+'>C</option></select></div><div><label>Status</label><select id="f_st">'+d.statuses.map(function(s){return '<option'+(p.status===s?' selected':'')+'>'+s+'</option>'}).join('')+'</select></div></div>'+
+  (d.canCost&&!isNew?'<p class="mut small">Item cost: '+money(p.cost)+' (read-only here; it comes from the sheet / ERP)</p>':'')+
+  '<label>Venues</label><div class="row" style="gap:4px 14px">'+d.venues.map(function(v){return '<label style="margin:0;color:var(--ink)"><input type="checkbox" class="ven" value="'+esc(v)+'"'+(p.venues.indexOf(v)>-1?' checked':'')+'> '+esc(v)+'</label>'}).join('')+'</div><div class="row">'+sup(0)+sup(1)+sup(2)+'</div><p class="mut small">Inactive or archived products disappear from the catalogue but stay in assessments already created.</p>',
+  [{l:'Cancel'},{l:'Save',pri:true,keep:true,fn:function(){var o={isNew:isNew,sku:p.sku||$('#f_sku').value.trim(),brand:$('#f_brand').value,desc:$('#f_desc').value,category:$('#f_cat').value,itemType:$('#f_type').value,tier:$('#f_tier').value,mrp:$('#f_mrp').value,selling:$('#f_sell').value,discount:$('#f_disc').value,status:$('#f_st').value,venues:$$('.ven:checked').map(function(c){return c.value}),suppliers:$$('.sup').map(function(s){return s.value}).filter(Boolean)};
+    if(!isNew){o.discount=o.discount;}
+    rpc('productSave',o).then(function(r){closeModal();toast(r.unchanged?'No changes':'Saved');VIEWS.products()}).catch(fail);return false}}])}
+/* ---------------------------------------------------------------- price grid */
+var PG={pend:{},sel:{},q:'',cat:'',st:'Active',tier:'',lim:300,noprice:false};
+function pgVal(p,k){var c=PG.pend[p.sku];return c&&c[k]!==undefined?c[k]:(p[k]==null?'':p[k])}
+function pgSet(p,k,v){var orig=p[k]==null?'':String(p[k]),c=PG.pend[p.sku]||(PG.pend[p.sku]={});v=String(v).trim();if(v===orig||(k==='mrp'||k==='selling')&&v!==''&&orig!==''&&Number(v)===Number(orig))delete c[k];else c[k]=v;if(!Object.keys(c).length)delete PG.pend[p.sku]}
+function pgCount(){return Object.keys(PG.pend).length}
+function pgRows(){var d=P.data;return d.products.filter(function(p){return(!PG.cat||p.category===PG.cat)&&(!PG.st||p.status===PG.st)&&(!PG.tier||p.tier===PG.tier)&&(!PG.noprice||p.mrp==null||p.mrp===0)&&(!PG.q||(p.sku+' '+p.brand+' '+p.desc+' '+p.itemType).toLowerCase().indexOf(PG.q)>-1)})}
+function drawPrices(){var d=P.data,rows=pgRows(),shown=rows.slice(0,PG.lim),cats={};d.products.forEach(function(p){cats[p.category]=1});
+  var sel=Object.keys(PG.sel).length,n=pgCount();
+  var opt=function(list,v){return '<option value=""></option>'+list.map(function(x){return '<option'+(v===x?' selected':'')+'>'+x+'</option>'}).join('')};
+  $('#pbody').innerHTML='<p class="sub">Change prices and other details directly in the table, or use <b>Adjust prices</b> for many products at once. Nothing is saved until you press <b>Save changes</b>; every change is kept in the price history.</p>'+
+  '<div class="bar"><input id="gq" placeholder="Search SKU, brand, description" value="'+esc(PG.q)+'" style="min-width:230px"><select id="gc"><option value="">All categories</option>'+Object.keys(cats).sort().map(function(c){return '<option'+(PG.cat===c?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select><select id="gt"><option value="">All tiers</option>'+['Basic','Step-up','Premium'].map(function(t){return '<option'+(PG.tier===t?' selected':'')+'>'+t+'</option>'}).join('')+'</select><select id="gs"><option value="">All statuses</option>'+['Active','Inactive','Archived'].map(function(t){return '<option'+(PG.st===t?' selected':'')+'>'+t+'</option>'}).join('')+'</select><label style="margin:0;display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="gn"'+(PG.noprice?' checked':'')+'> No MRP yet</label></div>'+
+  '<div class="bar"><button id="gadj">Adjust prices'+(sel?' ('+sel+' selected)':' ('+rows.length+' shown)')+'</button><button id="gcsv">Download as CSV</button><button id="ghist">Price history</button><span style="flex:1"></span><span class="mut" id="gn2">'+(n?n+' product'+(n===1?'':'s')+' changed':'No changes yet')+'</span><button id="gdis"'+(n?'':' disabled')+'>Discard</button><button class="pri" id="gsave"'+(n?'':' disabled')+'>Save changes</button></div>'+
+  '<div class="tw"><table id="gt2"><thead><tr><th><input type="checkbox" id="gall" aria-label="Select all shown"'+(shown.length&&shown.every(function(p){return PG.sel[p.sku]})?' checked':'')+'></th><th>SKU</th><th>Description</th><th>Category</th><th>Tier</th><th>MRP</th><th>Selling price</th><th>Disc.</th><th>Status</th></tr></thead><tbody>'+shown.map(function(p){var ch=PG.pend[p.sku]||{},cl=function(k){return ch[k]!==undefined?' class="chg"':''};
+    return '<tr data-s="'+esc(p.sku)+'"><td><input type="checkbox" data-sel="'+esc(p.sku)+'"'+(PG.sel[p.sku]?' checked':'')+' aria-label="Select '+esc(p.sku)+'"></td><td><b>'+esc(p.sku)+'</b></td><td>'+esc(p.desc)+'</td><td>'+esc(p.category)+'</td>'+
+    '<td><select data-k="tier"'+cl('tier')+'>'+opt(['Basic','Step-up','Premium'],pgVal(p,'tier'))+'</select></td>'+
+    '<td><input data-k="mrp" inputmode="decimal" value="'+esc(pgVal(p,'mrp'))+'" style="width:96px;text-align:right"'+cl('mrp')+'></td><td><input data-k="selling" inputmode="decimal" value="'+esc(pgVal(p,'selling'))+'" style="width:96px;text-align:right"'+cl('selling')+'></td>'+
+    '<td><select data-k="discount"'+cl('discount')+'>'+opt(['A','B','C'],pgVal(p,'discount'))+'</select></td><td><select data-k="status"'+cl('status')+'>'+['Active','Inactive','Archived'].map(function(x){return '<option'+(pgVal(p,'status')===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select></td></tr>'}).join('')+'</tbody></table></div>'+
+  (rows.length>shown.length?'<p class="mut">Showing '+shown.length+' of '+rows.length+'. Narrow the filters, or <a href="#" id="gmore">show 300 more</a>.</p>':'')+(!rows.length?'<p class="mut">No products match.</p>':'');
+  var q=$('#gq');q.oninput=function(){clearTimeout(q.t);q.t=setTimeout(function(){PG.q=q.value.trim().toLowerCase();PG.lim=300;drawPrices();var e=$('#gq');e.focus();e.setSelectionRange(e.value.length,e.value.length)},250)};
+  $('#gc').onchange=function(){PG.cat=this.value;PG.lim=300;drawPrices()};$('#gt').onchange=function(){PG.tier=this.value;drawPrices()};$('#gs').onchange=function(){PG.st=this.value;drawPrices()};$('#gn').onchange=function(){PG.noprice=this.checked;drawPrices()};
+  var m=$('#gmore');if(m)m.onclick=function(e){e.preventDefault();PG.lim+=300;drawPrices()};
+  $$('#gt2 [data-k]').forEach(function(el){el.addEventListener('change',function(){var sku=el.closest('tr').dataset.s,p=P.data.products.filter(function(x){return x.sku===sku})[0];pgSet(p,el.dataset.k,el.value);el.classList.toggle('chg',!!(PG.pend[sku]&&PG.pend[sku][el.dataset.k]!==undefined));pgBar()})});
+  $$('#gt2 [data-sel]').forEach(function(el){el.onchange=function(){if(el.checked)PG.sel[el.dataset.sel]=1;else delete PG.sel[el.dataset.sel];pgBar()}});
+  $('#gall').onchange=function(){var on=this.checked;shown.forEach(function(p){if(on)PG.sel[p.sku]=1;else delete PG.sel[p.sku]});drawPrices()};
+  $('#gdis').onclick=function(){PG.pend={};drawPrices()};$('#gsave').onclick=pgSave;$('#gadj').onclick=pgAdjust;$('#gcsv').onclick=pgCsv;$('#ghist').onclick=pgHistory}
+function pgBar(){var n=pgCount();$('#gn2').textContent=n?n+' product'+(n===1?'':'s')+' changed':'No changes yet';$('#gsave').disabled=!n;$('#gdis').disabled=!n;var s=Object.keys(PG.sel).length;$('#gadj').textContent='Adjust prices'+(s?' ('+s+' selected)':' ('+pgRows().length+' shown)')}
+function pgSave(){var ch=Object.keys(PG.pend).map(function(s){var o={sku:s};Object.keys(PG.pend[s]).forEach(function(k){o[k]=PG.pend[s][k]});return o});if(!ch.length)return;
+  yesno('Save changes','Save changes to '+ch.length+' product'+(ch.length===1?'':'s')+'? The old values stay in the price history.',function(){rpc('productBulkSave',ch).then(function(r){var bl=r.blocked&&r.blocked.length;PG.pend={};PG.sel={};toast('Saved '+r.updated+' product'+(r.updated===1?'':'s'));if(bl)modal('Some cells were not changed','<p>These cells are formulas in the sheet, so they were left alone: '+esc(r.blocked.slice(0,15).map(function(b){return b.sku+' ('+b.field+')'}).join(', '))+'. Change them in the sheet.</p>');return rpc('productList').then(function(d){P.data=d;drawPrices()})}).catch(function(e){fail(e)})},'Save')}
+function pgAdjust(){var ids=Object.keys(PG.sel),rows=ids.length?P.data.products.filter(function(p){return PG.sel[p.sku]}):pgRows();if(!rows.length)return toast('No products to adjust');
+  modal('Adjust prices for '+rows.length+' product'+(rows.length===1?'':'s'),'<div class="row"><div><label>Price to change</label><select id="a_f"><option value="mrp">MRP</option><option value="selling">Selling price</option></select></div><div><label>How</label><select id="a_o"><option value="up">Increase by %</option><option value="down">Decrease by %</option><option value="set">Set to an amount</option><option value="mrp">Copy MRP (selling price only)</option></select></div><div><label>Amount</label><input id="a_v" inputmode="decimal" placeholder="e.g. 5"></div><div><label>Round to</label><select id="a_r"><option value="0">No rounding</option><option value="1">Nearest 1</option><option value="10">Nearest 10</option><option value="50">Nearest 50</option><option value="100">Nearest 100</option></select></div></div><div id="a_p" class="mut" style="margin-top:10px">Enter the amount to see the result.</div><p class="mut small">This only fills the table. Nothing is saved until you press Save changes.</p>',
+   [{l:'Cancel'},{l:'Fill the table',pri:true,keep:true,fn:function(){var r=calc();if(!r)return false;r.forEach(function(x){pgSet(x.p,x.k,x.v)});closeModal();drawPrices();toast(r.length+' price'+(r.length===1?'':'s')+' filled in. Check them, then Save changes.');return false}}]);
+  function calc(){var f=$('#a_f').value,o=$('#a_o').value,v=parseFloat($('#a_v').value),rd=+$('#a_r').value,out=[];if(o==='mrp'&&f!=='selling'){$('#a_p').innerHTML='<span class="r">Copy MRP only works for the selling price.</span>';return null}
+    if(o!=='mrp'&&(!isFinite(v)||v<0)){$('#a_p').textContent='Enter a number (0 or more).';return null}
+    rows.forEach(function(p){var cur=pgVal(p,f),base=cur===''?null:Number(cur),n;if(o==='mrp'){var m=pgVal(p,'mrp');if(m===''||m==null)return;n=Number(m)}else if(o==='set')n=v;else{if(base==null||!isFinite(base))return;n=o==='up'?base*(1+v/100):base*(1-v/100)}
+      n=rd?Math.round(n/rd)*rd:Math.round(n*100)/100;if(n<0)return;out.push({p:p,k:f,v:String(n),old:base})});
+    if(!out.length){$('#a_p').textContent='None of these products has a current price to adjust.';return null}
+    $('#a_p').innerHTML='Example: '+out.slice(0,4).map(function(x){return esc(x.p.sku)+' '+(x.old==null?'(none)':money(x.old))+' &rarr; <b>'+money(Number(x.v))+'</b>'}).join(' &middot; ')+(out.length>4?' ... ('+out.length+' products)':'')+(out.length<rows.length?'<br>'+(rows.length-out.length)+' skipped (no current price).':'');return out}
+  ['a_f','a_o','a_v','a_r'].forEach(function(i){$('#'+i).addEventListener('input',function(){if($('#a_v').value||$('#a_o').value==='mrp')calc()})})}
+function pgCsv(){var rows=pgRows(),h=['SKU','Brand','Category','Item type','Description','Tier','MRP','Selling Price','Discount Level','Status'];dlCsv('products_prices_'+new Date().toISOString().slice(0,10)+'.csv',h,rows.map(function(p){return [p.sku,p.brand,p.category,p.itemType,p.desc,pgVal(p,'tier'),pgVal(p,'mrp'),pgVal(p,'selling'),pgVal(p,'discount'),pgVal(p,'status')]}));toast(rows.length+' products downloaded. Edit in Excel, then upload under Bulk upload.')}
+function pgHistory(){rpc('priceHistory','').then(function(h){modal('Price history (latest 300)',table([{h:'Time',f:function(x){return esc(x.time)}},{h:'SKU',f:function(x){return esc(x.sku)}},{h:'Field',f:function(x){return esc(x.field)}},{h:'Old',f:function(x){return esc(x.old)}},{h:'New',f:function(x){return esc(x['neu'])}},{h:'By',f:function(x){return esc(x.user)}}],h,'No changes recorded yet.'))}).catch(fail)}
+function uniq(a,k){var m={};a.forEach(function(x){if(x[k])m[x[k]]=1});return Object.keys(m).sort()}
+function drawTax(){rpc('taxonomyGet').then(function(t){
+  $('#pbody').innerHTML='<div class="card"><h2 style="margin-top:0">Venues</h2>'+table([{h:'Venue',f:function(v){return esc(v.name)}},{h:'Products',n:1,f:function(v){return v.count}},{h:'',f:function(v){return '<button class="sm" data-rv="'+esc(v.name)+'">Rename</button>'}}],t.venues)+'<p><button id="vadd">+ Add venue</button></p></div>'+
+  '<div class="card"><h2 style="margin-top:0">Categories and item types</h2>'+t.categories.map(function(c){return '<details><summary><b>'+esc(c.name)+'</b> <span class="mut">('+c.count+')</span> <button class="sm" data-rc="'+esc(c.name)+'">Rename</button></summary><div style="margin:6px 0 10px 18px">'+c.types.map(function(x){return esc(x.name)+' <span class="mut">('+x.count+')</span> <button class="sm" data-rt="'+esc(x.name)+'" data-c="'+esc(c.name)+'">Rename</button><br>'}).join('')+'</div></details>'}).join('')+'</div>'+
+  '<div class="card"><h2 style="margin-top:0">Display order</h2><p class="mut small">Comma separated names. Anything not listed follows in the default order. Leave empty for the default.</p><label>Venue order</label><textarea id="o_v">'+esc(t.order.venue)+'</textarea><label>Category order</label><textarea id="o_c">'+esc(t.order.category)+'</textarea><label>Item type order</label><textarea id="o_t">'+esc(t.order.itemtype)+'</textarea><p><button class="pri" id="osave">Save order</button></p></div>';
+  function rn(kind,name,cat){ask('Rename '+kind,'New name for "'+name+'"',function(v){rpc('taxonomyRename',kind,name,v,cat||'').then(function(r){toast(r.changed+' updated');drawTax()}).catch(fail)},{req:true,ok:'Rename'})}
+  $$('[data-rv]').forEach(function(b){b.onclick=function(){rn('venue',b.dataset.rv)}});$$('[data-rc]').forEach(function(b){b.onclick=function(e){e.preventDefault();rn('category',b.dataset.rc)}});$$('[data-rt]').forEach(function(b){b.onclick=function(){rn('itemtype',b.dataset.rt,b.dataset.c)}});
+  $('#vadd').onclick=function(){ask('Add venue','Venue name',function(v){rpc('venueAdd',v).then(function(){toast('Venue added. Mark products with Yes in the new column.');VIEWS.products()}).catch(fail)},{req:true,ok:'Add'})};
+  $('#osave').onclick=function(){rpc('orderSave',{venue:$('#o_v').value,category:$('#o_c').value,itemtype:$('#o_t').value}).then(function(){toast('Order saved')}).catch(fail)}}).catch(fail)}
+
+/* ---------------------------------------------------------------- suppliers */
+VIEWS.suppliers=function(){return rpc('supplierList').then(function(l){
+  main.innerHTML='<h1>Suppliers</h1><p class="sub">Up to three suppliers can be linked to each product (Products &rarr; edit, or Bulk upload).</p><div class="bar"><button class="pri" id="sn">+ New supplier</button></div>'+table([{h:'ID',f:function(s){return esc(s.id)}},{h:'Name',f:function(s){return '<a href="#" data-s="'+esc(s.id)+'">'+esc(s.name)+'</a>'}},{h:'Contact',f:function(s){return esc(s.contact)}},{h:'Phone',f:function(s){return esc(s.phone)}},{h:'Email',f:function(s){return esc(s.email)}},{h:'Products',n:1,f:function(s){return s.products}},{h:'Active',f:function(s){return s.active?'Yes':'<span class="r">No</span>'}}],l,'No suppliers yet.');
+  function form(s){s=s||{active:true};modal(s.id?'Edit supplier':'New supplier','<div class="row"><div><label>Name</label><input id="s_n" value="'+esc(s.name||'')+'"></div><div><label>Contact person</label><input id="s_c" value="'+esc(s.contact||'')+'"></div></div><div class="row"><div><label>Phone</label><input id="s_p" value="'+esc(s.phone||'')+'"></div><div><label>Email</label><input id="s_e" value="'+esc(s.email||'')+'"></div></div><label>Address</label><input id="s_a" style="width:100%" value="'+esc(s.address||'')+'"><label>Notes</label><textarea id="s_o">'+esc(s.notes||'')+'</textarea><label><input type="checkbox" id="s_x"'+(s.active?' checked':'')+'> Active</label>',[{l:'Cancel'},{l:'Save',pri:true,keep:true,fn:function(){rpc('supplierSave',{id:s.id,name:$('#s_n').value,contact:$('#s_c').value,phone:$('#s_p').value,email:$('#s_e').value,address:$('#s_a').value,notes:$('#s_o').value,active:$('#s_x').checked}).then(function(){closeModal();toast('Saved');VIEWS.suppliers()}).catch(fail);return false}}])}
+  $('#sn').onclick=function(){form()};$$('[data-s]').forEach(function(a){a.onclick=function(e){e.preventDefault();form(l.filter(function(s){return s.id===a.dataset.s})[0])}})})};
+
+/* ---------------------------------------------------------------- bulk upload */
+VIEWS.bulk=function(){return Promise.all([rpc('bulkTemplates'),rpc('bulkHistory')]).then(function(r){var T=r[0],H=r[1],cur=T[0],parsed=null,fname='';
+  main.innerHTML='<h1>Bulk upload</h1><p class="sub">Upload a CSV or Excel file to create or update many records. You always see a preview first, and nothing changes until you confirm.</p><div class="card"><div class="row"><div><label>What do you want to upload?</label><select id="bt">'+T.map(function(t){return '<option value="'+t.id+'">'+esc(t.label)+'</option>'}).join('')+'</select></div><div style="flex:none"><button id="btpl">Download template</button></div></div><p class="mut small" id="bn2"></p><div class="drop"><input type="file" id="bf" accept=".csv,.xlsx,.xls"></div><div id="bout"></div></div><h2>Recent uploads</h2>'+table([{h:'Time',f:function(h){return esc(h.time)}},{h:'Type',f:function(h){return esc(h.type)}},{h:'File',f:function(h){return esc(h.file)}},{h:'User',f:function(h){return esc(h.user)}},{h:'Rows',n:1,f:function(h){return h.rows}},{h:'Applied',n:1,f:function(h){return h.applied}},{h:'Rejected',n:1,f:function(h){return h.rejected}}],H,'No uploads yet.');
+  function pick(){cur=T.filter(function(t){return t.id===$('#bt').value})[0];$('#bn2').innerHTML=esc(cur.note)+' Columns: <b>'+cur.cols.map(esc).join(', ')+'</b> (required: '+cur.required.map(esc).join(', ')+')';$('#bout').innerHTML='';parsed=null;$('#bf').value=''}
+  $('#bt').onchange=pick;pick();$('#btpl').onclick=function(){dlCsv('template_'+cur.id+'.csv',cur.cols,[cur.sample])};
+  $('#bf').onchange=function(){var f=this.files[0];if(!f)return;fname=f.name;readFile(f).then(function(wb){parsed=sheetObjs(wb);if(!parsed.length)throw new Error('The file has no data rows');var miss=cur.required.filter(function(c){return !(parsed[0].hasOwnProperty(c)||Object.keys(parsed[0]).some(function(k){return k.trim().toLowerCase()===c.toLowerCase()}))});if(miss.length)throw new Error('Missing required column(s): '+miss.join(', ')+'. Download the template to see the layout.');run(false)}).catch(function(e){$('#bout').innerHTML='<p class="msg err">'+esc(e.message)+'</p>'})};
+  function run(confirm,skip){rpc('bulkRun',cur.id,parsed,confirm,fname,!!skip).then(function(o){
+    var h='<h2>'+(confirm?'Result':'Preview')+'</h2><p>'+o.total+' rows read: <b>'+(o.counts.create||0)+'</b> to create, <b>'+(o.counts.update||0)+'</b> to update, '+(o.counts.unchanged||0)+' unchanged, <b class="'+(o.errors.length?'r':'')+'">'+o.errors.length+' with errors</b>.</p>';
+    if(confirm)h+='<p class="msg ok">Applied '+o.applied+' row(s).</p>'+(o.blocked&&o.blocked.length?'<p class="msg warn">'+o.blocked.length+' cell(s) are formulas in the sheet and were skipped.</p>':'');
+    if(o.errors.length)h+=table([{h:'Row',f:function(e){return e.row}},{h:'SKU / name',f:function(e){return esc(e.sku)}},{h:'Problem',f:function(e){return esc(e.msg)}}],o.errors.slice(0,200))+'<p><button id="berr">Download error list</button></p>';
+    if(!confirm&&o.items.length)h+='<h2>Changes</h2>'+table([{h:'Row',f:function(i){return i.row}},{h:'SKU / name',f:function(i){return esc(i.sku)}},{h:'Action',f:function(i){return esc(i.action)}},{h:'What changes',f:function(i){return Object.keys(i.diff||{}).map(function(k){return esc(k)+': '+esc(i.diff[k][0])+' &rarr; '+esc(i.diff[k][1])}).join('<br>')}}],o.items.slice(0,150));
+    if(!confirm&&o.valid)h+='<p style="margin-top:12px">'+(o.errors.length?'<label style="display:inline"><input type="checkbox" id="bskip"> Apply only the valid rows and skip the rows with errors</label> ':'')+'<button class="pri" id="bgo"'+(o.errors.length?' disabled':'')+'>Confirm and apply '+o.valid+' row(s)</button></p>';
+    $('#bout').innerHTML=h;var sk=$('#bskip');if(sk)sk.onchange=function(){$('#bgo').disabled=!sk.checked};
+    var g=$('#bgo');if(g)g.onclick=function(){g.disabled=true;run(true,sk&&sk.checked)};var be=$('#berr');if(be)be.onclick=function(){dlCsv('errors_'+fname+'.csv',['Row','SKU/name','Problem'],o.errors.map(function(e){return [e.row,e.sku,e.msg]}))};
+    if(confirm)parsed=null}).catch(function(e){$('#bout').innerHTML='<p class="msg err">'+esc(e.message)+'</p>'})}})};
+
+/* ---------------------------------------------------------------- images */
+VIEWS.images=function(){main.innerHTML='<h1>Product images</h1><p class="sub">Choose pictures named after the SKU (for example <code>SO-FLOR205.jpg</code>). You can pick many files, or one .zip. Pictures are reduced to a web-friendly size before upload (JPEG, PNG or WebP, up to 4 MB each).</p><div class="card"><div class="drop"><input type="file" id="imf" multiple accept=".jpg,.jpeg,.png,.webp,.zip,image/*"></div><div id="imo"></div></div>';
+  var items=[];
+  $('#imf').onchange=function(){var fs=Array.prototype.slice.call(this.files);if(!fs.length)return;$('#imo').innerHTML='<p class="mut">Reading files...</p>';collect(fs).then(function(l){items=l;if(!items.length)throw new Error('No images found');return rpc('imagePreview',items.map(function(i){return i.name}))}).then(function(pv){
+    items.forEach(function(it,i){it.st=pv[i].status;it.sku=pv[i].sku});show()}).catch(function(e){$('#imo').innerHTML='<p class="msg err">'+esc(e.message)+'</p>'})};
+  function collect(fs){var out=[],jobs=[];fs.forEach(function(f){if(/\.zip$/i.test(f.name)){if(!window.JSZip)throw new Error('The ZIP reader could not load');jobs.push(JSZip.loadAsync(f).then(function(z){var ps=[];z.forEach(function(p,e){if(!e.dir&&/\.(jpe?g|png|webp)$/i.test(p)&&!/(^|\/)(__MACOSX|\.)/.test(p))ps.push(e.async('blob').then(function(b){out.push({name:p.replace(/^.*\//,''),blob:b})}))});return Promise.all(ps)}))}else if(/\.(jpe?g|png|webp)$/i.test(f.name)){if(f.size>25*1048576)out.push({name:f.name,blob:f,err:'File is larger than 25 MB'});else out.push({name:f.name,blob:f})}});return Promise.all(jobs).then(function(){return out})}
+  function show(){var c={};items.forEach(function(i){c[i.st]=(c[i.st]||0)+1});
+    $('#imo').innerHTML='<p style="margin-top:12px"><b>'+items.length+'</b> pictures: '+['new','replace','unmatched','duplicate'].map(function(k){return (c[k]||0)+' '+({new:'new',replace:'will replace the existing picture',unmatched:'<span class="r">with no matching SKU</span>',duplicate:'<span class="r">duplicate SKU (skipped)</span>'})[k]}).join(', ')+'.</p>'+table([{h:'File',f:function(i){return esc(i.name)}},{h:'SKU',f:function(i){return esc(i.sku)}},{h:'Result',f:function(i){return '<span id="r_'+esc(i.name)+'">'+(i.err?'<span class="r">'+esc(i.err)+'</span>':pill(i.st))+'</span>'}}],items.slice(0,400))+'<p><button class="pri" id="imgo"'+((c.new||0)+(c.replace||0)?'':' disabled')+'>Upload '+((c.new||0)+(c.replace||0))+' picture(s)</button> <span id="imp" class="mut"></span></p>';
+    $('#imgo').onclick=upload}
+  function shrink(blob){return new Promise(function(res,rej){var u=URL.createObjectURL(blob),im=new Image();im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('Not a readable image'))};im.onload=function(){URL.revokeObjectURL(u);var s=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);var d=c.toDataURL('image/jpeg',.86);res(d.split(',')[1])};im.src=u})}
+  function upload(){$('#imgo').disabled=true;var todo=items.filter(function(i){return !i.err&&(i.st==='new'||i.st==='replace')}),n=0,ok=0,bad=0;
+    (function next(){if(n>=todo.length){$('#imp').textContent='Done: '+ok+' uploaded, '+bad+' failed.';rpc('imageFinish').catch(function(){});return}var it=todo[n++];$('#imp').textContent='Uploading '+n+' of '+todo.length+'...';var cell=document.getElementById('r_'+it.name);
+      shrink(it.blob).then(function(b64){return rpc('imageUpload',{sku:it.sku,mime:'image/jpeg',b64:b64})}).then(function(r){ok++;if(cell)cell.innerHTML='<span class="g">saved ('+esc(r.action)+')</span>'}).catch(function(e){bad++;if(cell)cell.innerHTML='<span class="r">'+esc(e.message)+'</span>'}).then(next)})()}};
+
+/* ---------------------------------------------------------------- stock */
+var SK={rows:null,q:'',lim:300};
+VIEWS.stock=function(){return rpc('stockOverview').then(function(d){SK.rows=d;drawStock()})};
+function drawStock(){var d=SK.rows,l=d.rows.filter(function(r){return !SK.q||(r.sku+' '+r.desc+' '+r.brand).toLowerCase().indexOf(SK.q)>-1});
+  main.innerHTML='<h1>Stock</h1><p class="sub">Official stock comes from the ERP report upload and approved corrections. '+d.officialCount+' of '+d.rows.length+' items have an official stock record; the others show the quantity from the product sheet. Available = on hand &minus; reserved.</p><div class="bar"><input id="sq" placeholder="Search SKU, brand, description" value="'+esc(SK.q)+'" style="min-width:240px">'+(isRole('Administrator')&&d.officialCount===0?'<button id="sseed">Create official stock from the sheet (once)</button>':'')+'<span class="mut small">'+l.length+' items</span></div>'+
+  table([{h:'SKU',f:function(r){return '<a href="#" data-h="'+esc(r.sku)+'">'+esc(r.sku)+'</a>'}},{h:'Brand',f:function(r){return esc(r.brand)}},{h:'Description',f:function(r){return esc(r.desc)}},{h:'On hand',n:1,f:function(r){return nf(r.qoh)}},{h:'Reserved',n:1,f:function(r){return nf(r.reserved)+(d.canReserve&&r.official?' <button class="sm" data-rs="'+esc(r.sku)+'">edit</button>':'')}},{h:'Available',n:1,f:function(r){return '<b>'+nf(r.available)+'</b>'}},{h:'Source',f:function(r){return r.official?'ERP / approved':'<span class="mut">sheet</span>'}},{h:'Updated',f:function(r){return esc(r.updated)}}],l.slice(0,SK.lim))+(l.length>SK.lim?'<p><button id="smore">Show more</button></p>':'');
+  var q=$('#sq');q.oninput=function(){clearTimeout(q.t);q.t=setTimeout(function(){SK.q=q.value.trim().toLowerCase();SK.lim=300;drawStock();var n=$('#sq');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)};var m=$('#smore');if(m)m.onclick=function(){SK.lim+=500;drawStock()};
+  var sd=$('#sseed');if(sd)sd.onclick=function(){yesno('Create official stock','Copy the quantity on hand from the product sheet into the Stock tab as the starting point? Do this only once.',function(){rpc('stockSeed').then(function(n){toast(n+' items created');VIEWS.stock()}).catch(fail)})};
+  $$('[data-h]').forEach(function(a){a.onclick=function(e){e.preventDefault();rpc('stockHistory',a.dataset.h).then(function(h){modal('Stock history: '+a.dataset.h,table([{h:'Time',f:function(x){return esc(x.time)}},{h:'Loc',f:function(x){return esc(x.loc)}},{h:'Before',n:1,f:function(x){return nf(x.prev)}},{h:'Change',n:1,f:function(x){return (x.change>0?'+':'')+nf(x.change)}},{h:'After',n:1,f:function(x){return nf(x.now)}},{h:'Source',f:function(x){return esc(x.type)+' '+esc(x.ref)}},{h:'By',f:function(x){return esc(x.user)}}],h,'No movements recorded yet.'))}).catch(fail)}});
+  $$('[data-rs]').forEach(function(b){b.onclick=function(){var r=d.rows.filter(function(x){return x.sku===b.dataset.rs})[0];ask('Reserved quantity: '+r.sku,'Reserved quantity (now '+r.reserved+')',function(v){rpc('stockSetReserved',r.sku,(r.locations[0]||{}).loc||'MAIN',v).then(function(){toast('Saved');VIEWS.stock()}).catch(fail)},{req:true})}})}
+
+/* ---------------------------------------------------------------- ERP stock import */
+VIEWS.stockimport=function(){return rpc('stockImportList').then(function(H){
+  main.innerHTML='<h1>ERP stock upload</h1><p class="sub">Upload the stock report exported from the ERP (.xlsx, .xls or .csv). The first sheet is read. You choose which columns hold the item code and the quantity, review a preview, and only then post it. Official stock changes only when you confirm.</p><div class="card"><div class="drop"><input type="file" id="ef" accept=".csv,.xlsx,.xls"></div><div id="eo"></div></div><h2>Recent uploads</h2>'+table([{h:'Time',f:function(h){return esc(h.time)}},{h:'File',f:function(h){return esc(h.file)}},{h:'By',f:function(h){return esc(h.user)}},{h:'Status',f:function(h){return pill(h.status)}},{h:'Rows',n:1,f:function(h){return h.rows}},{h:'Updated',n:1,f:function(h){return h.updated}},{h:'Unchanged',n:1,f:function(h){return h.unchanged}},{h:'Not found',n:1,f:function(h){return h.unmatched}},{h:'Duplicate',n:1,f:function(h){return h.duplicate}},{h:'Invalid',n:1,f:function(h){return h.invalid}},{h:'',f:function(h){return (h.invalid+h.duplicate)>0?'<button class="sm" data-er="'+esc(h.id)+'">errors</button>':''}}],H,'No uploads yet.');
+  $$('[data-er]').forEach(function(b){b.onclick=function(){rpc('stockImportErrors',b.dataset.er).then(function(e){dlCsv('stock_import_errors_'+b.dataset.er+'.csv',['Row','Item code','Quantity','Location','Reason'],e.map(function(x){return [x.row,x.sku,x.qty,x.loc,x.reason]}))}).catch(fail)}});
+  var rows=null,fname='',hdrIdx=0;
+  $('#ef').onchange=function(){var f=this.files[0];if(!f)return;fname=f.name;readFile(f,25).then(function(wb){rows=sheetRows(wb);if(rows.length<2)throw new Error('The report has no data');hdrIdx=guessHeader(rows);mapUI()}).catch(function(e){$('#eo').innerHTML='<p class="msg err">'+esc(e.message)+'</p>'})};
+  function guessHeader(r){for(var i=0;i<Math.min(40,r.length);i++){var t=r[i].map(function(x){return String(x).toLowerCase()});if(t.some(function(x){return /item|code|sku|product/.test(x)})&&t.some(function(x){return /qty|quantity|stock|balance|on hand|qoh|available/.test(x)}))return i}return 0}
+  function guessCol(h,re){for(var i=0;i<h.length;i++)if(re.test(String(h[i]).toLowerCase()))return i;return -1}
+  function mapUI(){var hd=rows[hdrIdx],w=Math.max.apply(null,rows.slice(hdrIdx,hdrIdx+200).map(function(r){return r.length})),opts=function(sel,none){var o=none?'<option value="-1">'+none+'</option>':'';for(var i=0;i<w;i++)o+='<option value="'+i+'"'+(i===sel?' selected':'')+'>'+colName(i)+': '+esc(String(hd[i]||'').slice(0,40))+'</option>';return o};
+    var cs=guessCol(hd,/item\s*code|item|sku|product\s*code|code/),cq=guessCol(hd,/qty|quantity|on hand|stock|balance|available|qoh/),cl=guessCol(hd,/location|warehouse|store|loc/);
+    $('#eo').innerHTML='<h2>Check the columns</h2><div class="row"><div><label>Header row number</label><input id="e_h" type="number" min="1" max="'+Math.min(rows.length,100)+'" value="'+(hdrIdx+1)+'"></div><div><label>Item code column</label><select id="e_s">'+opts(cs)+'</select></div><div><label>Quantity column</label><select id="e_q">'+opts(cq)+'</select></div><div><label>Location column (optional)</label><select id="e_l">'+opts(cl,'(none: main store)')+'</select></div></div><p class="mut small">Sample rows:</p>'+table(hd.slice(0,w).map(function(x,i){return {h:colName(i)+' '+String(x).slice(0,20),f:function(r){return esc(String(r[i]==null?'':r[i]).slice(0,40))}}}),rows.slice(hdrIdx+1,hdrIdx+6))+'<p><button class="pri" id="epv">Preview</button></p><div id="epo"></div>';
+    $('#e_h').onchange=function(){hdrIdx=Math.max(0,Math.min(rows.length-1,(+this.value||1)-1));mapUI()};$('#epv').onclick=function(){preview(false)}}
+  function colName(i){var s='';i++;while(i>0){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
+  function build(){var a=+$('#e_s').value,b=+$('#e_q').value,c=+$('#e_l').value;if(a<0||b<0||a===b)throw new Error('Choose different columns for the item code and the quantity');var out=[];for(var i=hdrIdx+1;i<rows.length;i++){var r=rows[i];if(!r||r.every(function(x){return String(x).trim()===''}))continue;out.push({r:i+1,sku:String(r[a]==null?'':r[a]).trim(),qty:String(r[b]==null?'':r[b]).trim(),loc:c>=0?String(r[c]==null?'':r[c]).trim():''})}if(!out.length)throw new Error('No data rows found below the header');return out}
+  function preview(confirm){var p;try{p={fileName:fname,rows:build()}}catch(e){return fail(e)}$('#epv').disabled=true;rpc('stockImportRun',p,confirm).then(function(o){$('#epv').disabled=false;
+    var h='<h2>'+(confirm?'Result: '+esc(o.status):'Preview')+'</h2><p>'+o.totalRows+' rows. <b>'+o.toUpdate+'</b> will change, '+o.unchanged+' already match, <span class="mut">'+o.unmatched+' ERP items not in the PLM catalogue (ignored)</span>, <span class="'+(o.duplicate?'r':'')+'">'+o.duplicate+' duplicates</span>, <span class="'+(o.invalid?'r':'')+'">'+o.invalid+' invalid</span>.</p>';
+    if(o.changes.length)h+=table([{h:'SKU',f:function(c){return esc(c.sku)}},{h:'Description',f:function(c){return esc(c.desc)}},{h:'Loc',f:function(c){return esc(c.loc)}},{h:'Was',n:1,f:function(c){return nf(c.prev)}},{h:'New',n:1,f:function(c){return '<b>'+nf(c.qty)+'</b>'}},{h:'Change',n:1,f:function(c){return (c.delta>0?'+':'')+nf(c.delta)}}],o.changes.slice(0,100))+(o.toUpdate>100?'<p class="mut small">Showing the first 100 changes.</p>':'');
+    var prob=o.invalidRows.concat(o.duplicateRows);if(prob.length)h+='<h2>Problems</h2>'+table([{h:'Row',f:function(x){return x.row}},{h:'Item code',f:function(x){return esc(x.sku)}},{h:'Qty',f:function(x){return esc(x.qty)}},{h:'Reason',f:function(x){return esc(x.reason)}}],prob.slice(0,100))+'<p><button id="eerr">Download problem list</button></p>';
+    if(!confirm){h+=o.toUpdate?'<p><button class="pri" id="ego">Confirm and post '+o.toUpdate+' stock change(s)</button> '+((o.invalid+o.duplicate)?'<span class="mut small">Rows with problems are skipped.</span>':'')+'</p>':'<p class="msg warn">Nothing to post.</p>'}else h+='<p class="msg ok">Stock updated. The catalogue shows the new quantities.</p>';
+    $('#epo').innerHTML=h;var g=$('#ego');if(g)g.onclick=function(){g.disabled=true;preview(true)};var e=$('#eerr');if(e)e.onclick=function(){dlCsv('problems_'+fname+'.csv',['Row','Item code','Qty','Reason'],prob.map(function(x){return [x.row,x.sku,x.qty,x.reason]}))}}).catch(function(e){$('#epv').disabled=false;fail(e)})}})};
+
+/* ---------------------------------------------------------------- corrections */
+VIEWS.corrections=function(){return rpc('correctionList').then(function(l){var sc=isRole('Supply Chain','Administrator'),pre=isRole('Presales','Administrator');
+  main.innerHTML='<h1>Stock corrections</h1><p class="sub">Presales can request a correction with a reason. Supply Chain approves or rejects it; an approved correction posts a stock movement.</p>'+(pre?'<div class="card"><div class="row"><div><label>SKU</label><input id="c_s"></div><div><label>Correct quantity on hand</label><input id="c_q" type="number" min="0"></div><div><label>Location (optional)</label><input id="c_l" placeholder="MAIN"></div></div><label>Reason</label><input id="c_r" style="width:100%"><p><button class="pri" id="c_go">Submit request</button></p></div>':'')+table([{h:'Request',f:function(c){return esc(c.id)}},{h:'Time',f:function(c){return esc(c.time)}},{h:'SKU',f:function(c){return esc(c.sku)}},{h:'Now',n:1,f:function(c){return nf(c.current)}},{h:'Requested',n:1,f:function(c){return '<b>'+nf(c.requested)+'</b>'}},{h:'Reason',f:function(c){return esc(c.reason)}},{h:'By',f:function(c){return esc(c.by)}},{h:'Status',f:function(c){return pill(c.status)+(c.note?'<br><span class="mut small">'+esc(c.note)+'</span>':'')}},{h:'',f:function(c){return sc&&c.status==='Pending'?'<button class="sm" data-ap="'+esc(c.id)+'">Approve</button> <button class="sm" data-rj="'+esc(c.id)+'">Reject</button>':''}}],l,'No requests.');
+  var g=$('#c_go');if(g)g.onclick=function(){rpc('correctionSubmit',{sku:$('#c_s').value,qty:$('#c_q').value,loc:$('#c_l').value,reason:$('#c_r').value}).then(function(){toast('Request submitted');VIEWS.corrections()}).catch(fail)};
+  $$('[data-ap]').forEach(function(b){b.onclick=function(){ask('Approve correction','Note (optional)',function(v){rpc('correctionReview',b.dataset.ap,'Approved',v).then(function(){toast('Approved and posted');VIEWS.corrections()}).catch(fail)},{ok:'Approve'})}});
+  $$('[data-rj]').forEach(function(b){b.onclick=function(){ask('Reject correction','Why is it rejected?',function(v){rpc('correctionReview',b.dataset.rj,'Rejected',v).then(function(){toast('Rejected');VIEWS.corrections()}).catch(fail)},{req:true,ok:'Reject'})}})})};
+
+/* ---------------------------------------------------------------- deliveries */
+VIEWS.deliveries=function(){return rpc('deliveryList').then(function(d){var sc=isRole('Supply Chain','Administrator');
+  main.innerHTML='<h1>Deliveries</h1><p class="sub">Order delivery status kept by Supply Chain so Presales and Sales can see where an order stands.</p>'+(sc?'<div class="bar"><button class="pri" id="dn">+ Add order</button></div>':'')+table([{h:'Order',f:function(r){return (sc?'<a href="#" data-d="'+esc(r.id)+'">':'')+esc(r.ref)+(sc?'</a>':'')}},{h:'Customer',f:function(r){return esc(r.customer)}},{h:'Status',f:function(r){return pill(r.status)}},{h:'Expected',f:function(r){return esc(r.expected)}},{h:'Notes',f:function(r){return esc(r.notes)}},{h:'Updated',f:function(r){return esc(r.updated)+'<br><span class="mut small">'+esc(r.by)+'</span>'}},{h:'',f:function(r){return '<button class="sm" data-dh="'+esc(r.id)+'">history</button>'}}],d.rows,'No orders yet.');
+  function form(r){r=r||{status:d.statuses[0]};modal(r.id?'Update '+r.ref:'Add order','<div class="row"><div><label>Order reference</label><input id="d_r" value="'+esc(r.ref||'')+'"></div><div><label>Customer</label><input id="d_c" value="'+esc(r.customer||'')+'"></div></div><div class="row"><div><label>Status</label><select id="d_s">'+d.statuses.map(function(s){return '<option'+(r.status===s?' selected':'')+'>'+esc(s)+'</option>'}).join('')+'</select></div><div><label>Expected delivery</label><input id="d_e" type="date" value="'+esc(r.expected||'')+'"></div></div><label>Notes</label><textarea id="d_n">'+esc(r.notes||'')+'</textarea>',[{l:'Cancel'},{l:'Save',pri:true,keep:true,fn:function(){rpc('deliverySave',{id:r.id,ref:$('#d_r').value,customer:$('#d_c').value,status:$('#d_s').value,expected:$('#d_e').value,notes:$('#d_n').value}).then(function(){closeModal();toast('Saved');VIEWS.deliveries()}).catch(fail);return false}}])}
+  var n=$('#dn');if(n)n.onclick=function(){form()};$$('[data-d]').forEach(function(a){a.onclick=function(e){e.preventDefault();form(d.rows.filter(function(r){return r.id===a.dataset.d})[0])}});
+  $$('[data-dh]').forEach(function(b){b.onclick=function(){rpc('deliveryHistory',b.dataset.dh).then(function(h){modal('Delivery history',table([{h:'Time',f:function(x){return esc(x.time)}},{h:'Change',f:function(x){return esc(x.oldStatus)+' &rarr; '+esc(x.status)}},{h:'Expected',f:function(x){return esc(x.expected)}},{h:'Note',f:function(x){return esc(x.note)}},{h:'By',f:function(x){return esc(x.user)}}],h))}).catch(fail)}})})};
+
+/* ---------------------------------------------------------------- users */
+VIEWS.users=function(){return rpc('userList').then(function(d){
+  main.innerHTML='<h1>Users &amp; access</h1><div id="arq"></div><p class="sub">Only Google accounts listed here can open the application. The role decides the modules; you can add or remove single modules for one person. The application owner ('+esc(d.owner)+') is always an Administrator.</p><div class="bar"><button class="pri" id="un">+ Add user</button></div>'+table([{h:'Email',f:function(u){return '<a href="#" data-u="'+esc(u.email)+'">'+esc(u.email)+'</a>'}},{h:'Name',f:function(u){return esc(u.name)}},{h:'Role',f:function(u){return esc(u.role)}},{h:'Active',f:function(u){return u.active?'Yes':'<span class="r">No</span>'}},{h:'Extra modules',f:function(u){return esc(u.extra)}},{h:'Blocked modules',f:function(u){return esc(u.blocked)}},{h:'Updated',f:function(u){return esc(u.updated)}}],d.users,'No users yet.')+
+  '<h2>What each role can open</h2><p class="sub">You decide which pages each role sees. Administrators always see everything. To change it for one person only, use Extra modules or Blocked modules on that person.</p><div id="ra"></div>';
+  rpc('accessRequestList').then(function(q){if(!q.requests.length)return;
+    $('#arq').innerHTML='<div class="card" style="border-left:4px solid var(--amber);margin-bottom:18px"><h2 style="margin-top:0">Access requests ('+q.requests.length+')</h2><p class="sub">These people signed in with a Google account that is not set up yet and asked for access.</p>'+table([{h:'Person',f:function(r){return '<b>'+esc(r.name)+'</b><br><span class="mut small">'+esc(r.email)+'</span>'}},{h:'Note',f:function(r){return esc(r.note)}},{h:'Asked',f:function(r){return esc(r.time)}},{h:'Give role',f:function(r){return '<select data-rq="'+esc(r.email)+'">'+q.roles.map(function(x){return '<option'+(x==='Sales'?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select>'}},{h:'',f:function(r){return '<button class="pri" data-ap="'+esc(r.email)+'">Approve</button> <button data-dn="'+esc(r.email)+'">Decline</button>'}}],q.requests)+'</div>';
+    var done=function(m){toast(m);VIEWS.users()};
+    $$('#arq [data-ap]').forEach(function(b){b.onclick=function(){var role=$('#arq select[data-rq="'+b.dataset.ap.replace(/"/g,'')+'"]').value;rpc('accessRequestDecide',b.dataset.ap,'approve',role).then(function(){done('Access given as '+role)}).catch(fail)}});
+    $$('#arq [data-dn]').forEach(function(b){b.onclick=function(){yesno('Decline request','Decline the request from '+b.dataset.dn+'? They can ask again later.',function(){rpc('accessRequestDecide',b.dataset.dn,'deny','').then(function(){done('Request declined')}).catch(fail)},'Decline')}})}).catch(function(){});
+  rpc('roleAccessGet').then(function(ra){$('#ra').innerHTML='<div class="tw" style="max-height:none"><table><thead><tr><th>Page</th>'+ra.roles.map(function(r){return '<th>'+esc(r)+'</th>'}).join('')+'</tr></thead><tbody>'+ra.modules.map(function(m){return '<tr><td>'+esc(m.label)+'</td>'+ra.roles.map(function(r){return '<td><input type="checkbox" data-r="'+esc(r)+'" data-m="'+m.id+'"'+(ra.access[r].indexOf(m.id)>-1?' checked':'')+' aria-label="'+esc(m.label+' for '+r)+'"></td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div><h3 style="margin:22px 0 4px">Features inside the pages</h3><p class="sub">Switch single features on or off for a role.</p><div class="tw" style="max-height:none"><table><thead><tr><th>Feature</th>'+ra.roles.map(function(r){return '<th>'+esc(r)+'</th>'}).join('')+'</tr></thead><tbody>'+ra.features.map(function(m){return '<tr><td>'+esc(m.label)+'</td>'+ra.roles.map(function(r){return '<td><input type="checkbox" data-fr="'+esc(r)+'" data-f="'+m.id+'"'+(ra.featureAccess[r].indexOf(m.id)>-1?' checked':'')+' aria-label="'+esc(m.label+' for '+r)+'"></td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div><p><button class="pri" id="rasave">Save role access</button></p><h2 style="margin-top:26px">Who can edit a requirement sheet</h2><p class="sub">Choose, for each stage of a sheet, who may change it. "Creator" is the person who made the sheet. Administrators can always edit. Every edit after sending is written in the sheet history and the other side is notified.</p><div id="er"></div>';
+    rpc('editRulesGet').then(function(er){$('#er').innerHTML='<div class="tw" style="max-height:none"><table><thead><tr><th>Stage</th>'+er.who.map(function(w){return '<th>'+esc(w==='owner'?'Creator':w)+'</th>'}).join('')+'</tr></thead><tbody>'+er.stages.map(function(st){return '<tr><td>'+esc(st)+'</td>'+er.who.map(function(w){return '<td><input type="checkbox" data-es="'+esc(st)+'" data-ew="'+esc(w)+'"'+(er.rules[st].indexOf(w)>-1?' checked':'')+' aria-label="'+esc(w+' can edit when '+st)+'"></td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div><p><button class="pri" id="ersave">Save edit rules</button></p>';
+      $('#ersave').onclick=function(){var m={};er.stages.forEach(function(st){m[st]=[]});$$('#er input[data-es]').forEach(function(c){if(c.checked)m[c.dataset.es].push(c.dataset.ew)});rpc('editRulesSave',m).then(function(){toast('Edit rules saved')}).catch(fail)}}).catch(fail);
+    $('#rasave').onclick=function(){var map={};ra.roles.forEach(function(r){map[r]=[]});$$('#ra input[data-r]').forEach(function(c){if(c.checked)map[c.dataset.r].push(c.dataset.m)});var fm={};ra.roles.forEach(function(r){fm[r]=[]});$$('#ra input[data-fr]').forEach(function(c){if(c.checked)fm[c.dataset.fr].push(c.dataset.f)});rpc('roleAccessSave',map,fm).then(function(){toast('Role access saved. People see it the next time they open the app.')}).catch(fail)}}).catch(fail);
+  function form(u){u=u||{role:'Sales',active:true,extra:'',blocked:''};var ex=u.extra.split(','),bl=u.blocked.split(',');modal(u.email?'Edit '+u.email:'Add user','<div class="row"><div><label>Google email</label><input id="u_e" value="'+esc(u.email||'')+'" '+(u.email?'disabled':'')+'></div><div><label>Name</label><input id="u_n" value="'+esc(u.name||'')+'"></div><div><label>Role</label><select id="u_r">'+d.roles.map(function(r){return '<option'+(u.role===r?' selected':'')+'>'+r+'</option>'}).join('')+'</select></div></div><label><input type="checkbox" id="u_a"'+(u.active?' checked':'')+'> Active</label><div class="row"><div><label>Extra modules (in addition to the role)</label>'+d.modules.map(function(m){return '<label style="margin:0;color:var(--ink)"><input type="checkbox" class="ux" value="'+m.id+'"'+(ex.indexOf(m.id)>-1?' checked':'')+'> '+esc(m.label)+'</label>'}).join('')+'</div><div><label>Blocked modules (removed from the role)</label>'+d.modules.map(function(m){return '<label style="margin:0;color:var(--ink)"><input type="checkbox" class="ub" value="'+m.id+'"'+(bl.indexOf(m.id)>-1?' checked':'')+'> '+esc(m.label)+'</label>'}).join('')+'</div></div>',[{l:'Cancel'},{l:'Save',pri:true,keep:true,fn:function(){rpc('userSave',{email:u.email||$('#u_e').value,name:$('#u_n').value,role:$('#u_r').value,active:$('#u_a').checked,extra:$$('.ux:checked').map(function(c){return c.value}),blocked:$$('.ub:checked').map(function(c){return c.value})}).then(function(){closeModal();toast('Saved');VIEWS.users()}).catch(fail);return false}}])}
+  $('#un').onclick=function(){form()};$$('[data-u]').forEach(function(a){a.onclick=function(e){e.preventDefault();form(d.users.filter(function(u){return u.email===a.dataset.u})[0])}})})};
+
+/* ---------------------------------------------------------------- templates */
+VIEWS.templates=function(){return rpc('templateList').then(function(d){
+  main.innerHTML='<h1>Templates</h1><p class="sub">The look of the assessment PDF and the customer email. Only one template per type is active; with none active the built-in layout is used. Scripts are removed automatically.</p><div class="bar"><button class="pri" id="tn">+ New template</button></div>'+table([{h:'Name',f:function(t){return '<a href="#" data-t="'+esc(t.id)+'">'+esc(t.name)+'</a>'}},{h:'Type',f:function(t){return esc(d.types[t.type]||t.type)}},{h:'Active',f:function(t){return t.active?'<span class="g">Active</span>':''}},{h:'Updated',f:function(t){return esc(t.updated)+' '+esc(t.by)}}],d.rows,'No custom templates: the built-in layout is in use.');
+  function form(t){t=t||{type:'assessment',active:false,html:d.defaultAssessment,name:''};modal(t.id?'Edit template':'New template','<div class="row"><div><label>Name</label><input id="t_n" value="'+esc(t.name)+'"></div><div><label>Type</label><select id="t_t">'+Object.keys(d.types).map(function(k){return '<option value="'+k+'"'+(t.type===k?' selected':'')+'>'+esc(d.types[k])+'</option>'}).join('')+'</select></div></div><label>HTML</label><textarea id="t_h" style="min-height:220px;font-family:monospace;font-size:12px">'+esc(t.html)+'</textarea><p class="mut small" id="t_k"></p><label><input type="checkbox" id="t_a"'+(t.active?' checked':'')+'> Active</label>',[{l:'Cancel'},{l:'Preview',keep:true,fn:function(){rpc('templatePreview',$('#t_t').value,$('#t_h').value).then(function(h){var w=window.open('','_blank');if(!w)return toast('Allow pop-ups to preview');w.document.open();w.document.write(h);w.document.close()}).catch(fail);return false}},{l:'Save',pri:true,keep:true,fn:function(){rpc('templateSave',{id:t.id,name:$('#t_n').value,type:$('#t_t').value,active:$('#t_a').checked,html:$('#t_h').value}).then(function(){closeModal();toast('Saved');VIEWS.templates()}).catch(fail);return false}}]);
+    function tk(){$('#t_k').innerHTML='Fields you can use: '+d.tokens[$('#t_t').value].map(function(x){return '<code>{{'+x+'}}</code>'}).join(' ')}$('#t_t').onchange=tk;tk()}
+  $('#tn').onclick=function(){form()};$$('[data-t]').forEach(function(a){a.onclick=function(e){e.preventDefault();form(d.rows.filter(function(t){return t.id===a.dataset.t})[0])}})})};
+
+/* ---------------------------------------------------------------- settings */
+VIEWS.settings=function(){return rpc('settingsGet').then(function(l){
+  main.innerHTML='<h1>Settings</h1><p class="sub">Leave a box empty to use the built-in default shown in grey. Catalogue wording (cover text, venue introductions) is edited in the Settings tab of the Google Sheet.</p><div class="card">'+l.map(function(s){return '<label>'+esc(s.l)+(s.h?' <span class="small">&middot; '+esc(s.h)+'</span>':'')+'</label>'+(s.opts?'<select data-k="'+esc(s.k)+'"><option value="">(default: '+esc(s.d)+')</option>'+s.opts.map(function(o){return '<option'+(String(s.v).toLowerCase()===o.toLowerCase()?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>':'<input data-k="'+esc(s.k)+'" style="width:100%;max-width:640px" value="'+esc(s.v)+'" placeholder="'+esc(s.d)+'">')}).join('')+'<p><button class="pri" id="set">Save settings</button></p></div>';
+  $('#set').onclick=function(){var c={};$$('[data-k]').forEach(function(e){c[e.dataset.k]=e.value});rpc('settingsSave',c).then(function(n){toast(n?n+' setting(s) saved':'No changes')}).catch(fail)}})};
+
+/* ---------------------------------------------------------------- audit */
+VIEWS.audit=function(){main.innerHTML='<h1>Audit log</h1><p class="sub">Every administrative, pricing, stock and approval action, with who and when. The latest 500 matching entries are shown.</p><div class="bar"><input id="aq" placeholder="Search action, item or reference"><input id="au" placeholder="User email"><button id="ag">Search</button></div><div id="ar"></div>';
+  function go(){rpc('auditLogList',{q:$('#aq').value,user:$('#au').value}).then(function(l){$('#ar').innerHTML=table([{h:'Time',f:function(x){return esc(x.time)}},{h:'User',f:function(x){return esc(x.user)+'<br><span class="mut small">'+esc(x.role)+'</span>'}},{h:'Action',f:function(x){return esc(x.action)}},{h:'Ref',f:function(x){return esc(x.entity)+' '+esc(x.ref)}},{h:'Detail',f:function(x){return '<span class="small">'+esc(x.detail)+'</span>'}}],l,'No entries.')}).catch(fail)}
+  $('#ag').onclick=go;go()};
+
+/* ---------------------------------------------------------------- system */
+VIEWS.system=function(){return Promise.all([rpc('systemStatus'),rpc('integrationJobs')]).then(function(r){var s=r[0],j=r[1];
+  main.innerHTML='<h1>System status</h1><p class="sub">Last catalogue refresh: <b>'+esc(s.lastRefresh||'never')+'</b> &middot; last backup: <b>'+esc(s.lastBackup||'never')+'</b></p><div class="bar">'+(isRole('Administrator')?'<button id="sb">Back up now</button> ':'')+'<button id="sr">Refresh catalogue now</button></div>'+table([{h:'Check',f:function(c){return esc(c.label)}},{h:'',f:function(c){return c.ok?'<span class="g">&#10003; OK</span>':'<span class="r">&#9888; Attention</span>'}},{h:'Detail',f:function(c){return esc(c.msg)}}],s.checks)+'<h2>Integration and email log</h2>'+table([{h:'Time',f:function(x){return esc(x.time)}},{h:'Type',f:function(x){return esc(x.type)}},{h:'Ref',f:function(x){return esc(x.ref)}},{h:'Status',f:function(x){return pill(x.status)}},{h:'Message',f:function(x){return esc(x.message)}}],j,'Nothing logged.')+'<h2>Backups</h2>'+table([{h:'Time',f:function(x){return esc(x.time)}},{h:'Status',f:function(x){return pill(x.status)}},{h:'Copy',f:function(x){return esc(x.message)}}],s.backups,'No backups yet.');
+  var b=$('#sb');if(b)b.onclick=function(){b.disabled=true;rpc('adminRunBackup').then(function(x){toast('Backup created: '+x.name);VIEWS.system()}).catch(function(e){b.disabled=false;fail(e)})};
+  $('#sr').onclick=function(){rpc('adminRefreshCatalog').then(function(){toast('Catalogue refreshed');VIEWS.system()}).catch(fail)}})};
+
+boot();
+</script></body></html>
